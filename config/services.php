@@ -35,14 +35,6 @@ return [
         ],
     ],
 
-    'perfex_crm' => [
-        'base_url' => env('PERFEX_CRM_BASE_URL'),
-        'token' => env('PERFEX_CRM_TOKEN'),
-        'cron_url' => env('PERFEX_CRON_URL'),
-        'invoice_currency_id' => env('PERFEX_CRM_INVOICE_CURRENCY_ID', '1'),
-        'invoice_payment_modes' => env('PERFEX_CRM_INVOICE_PAYMENT_MODES', '1'),
-        'payments_endpoint' => env('PERFEX_CRM_PAYMENTS_ENDPOINT', '/api/payments'),
-    ],
 
     'claude' => [
         'key' => env('CLAUDE_KEY'),

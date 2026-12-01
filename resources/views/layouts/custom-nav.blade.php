@@ -303,6 +303,7 @@
         </a>
     @endif
 
+    @if (Route::has('profile.support.tickets'))
     <a href="{{ route('profile.support.tickets', ['locale' => app()->getLocale()]) }}"
         class="relative flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-slate-800 transition
                                                                                                             {{ request()->routeIs('profile.support.*') ? 'bg-slate-800 text-teal-400' : 'text-slate-300' }}">
@@ -316,6 +317,7 @@
 
         {{ __('nav.support') }}
     </a>
+    @endif
 
 
 </nav>

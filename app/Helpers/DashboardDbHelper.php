@@ -7,6 +7,7 @@ use App\Models\CurrencyRate;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Auth as FacadesAuth;
 use Illuminate\Support\Facades\Session;
+use App\Support\TenantQuery;
 
 trait DashboardDbHelper
 {
@@ -17,7 +18,7 @@ trait DashboardDbHelper
 
     protected function getTotalExpense($currency, $search = '', ?string $startDate = null, ?string $endDate = null)
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = Session::get('tenant.slug');
         $user = Auth::user();
         $userCurrency = $this->getCurrency($user->default_currency);
@@ -28,7 +29,7 @@ trait DashboardDbHelper
 
         // Fetch expenses (single query)
 
-        $expenses = $db->table($slug.'_tblexpenses as i')->leftJoin('tblcurrencies as c', 'i.currency', '=', 'c.id')
+        $expenses = TenantQuery::table('expenses', $slug, 'i')->leftJoin('currencies as c', 'i.currency', '=', 'c.id')
 
             ->select([
                 'i.amount',
@@ -82,35 +83,35 @@ trait DashboardDbHelper
 
     protected function getCurrency($currency)
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = Session::get('tenant.slug');
 
         if ($currency == 0) {
-            return $db->table('tblcurrencies')->first();
+            return $db->table('currencies')->first();
         }
 
-        return $db->table('tblcurrencies')->where('id', $currency)->first();
+        return $db->table('currencies')->where('id', $currency)->first();
     }
 
     protected function getCurrencies($toArray = false)
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = Session::get('tenant.slug');
 
         if ($toArray) {
-            return $db->table('tblcurrencies')
+            return $db->table('currencies')
                 ->pluck('id')
                 ->toArray();
         }
 
-        return $db->table('tblcurrencies')
+        return $db->table('currencies')
             ->orderBy('name', 'asc')
             ->get();
     }
 
     protected function getTotalInvoice($currency, $temp_slug = null, $default_currency = null, $user_id = null, $number = false, ?string $startDate = null, ?string $endDate = null)
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = $temp_slug ?? Session::get('tenant.slug');
 
         $user = Auth::user();
@@ -120,9 +121,9 @@ trait DashboardDbHelper
         $currencyModel = $this->getCurrency($currency);
         $targetCurrency = $currencyModel->name ?? $baseCurrency;
 
-        $invoices = $db->table($slug.'_tblinvoices as i')
-            ->leftJoin($slug.'_tblcreditnotes as cr', 'cr.reference_no', '=', 'i.id')
-            ->leftJoin('tblcurrencies as c', 'i.currency', '=', 'c.id')
+        $invoices = TenantQuery::table('invoices', $slug, 'i')
+            ->leftJoin('credit_notes as cr', fn ($j) => $j->on('cr.reference_no', '=', 'i.id')->where('cr.tenant_slug', '=', $slug))
+            ->leftJoin('currencies as c', 'i.currency', '=', 'c.id')
             ->select([
                 'i.total',
                 'c.name as currency_code',
@@ -176,7 +177,7 @@ trait DashboardDbHelper
 
     protected function getTotalCredit($currency, $temp_slug = null, $default_currency = null, $user_id = null)
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = $temp_slug ?? Session::get('tenant.slug');
 
         $user = Auth::user();
@@ -186,8 +187,8 @@ trait DashboardDbHelper
         $currencyModel = $this->getCurrency($currency);
         $targetCurrency = $currencyModel->name ?? $baseCurrency;
 
-        $credits = $db->table($slug.'_tblcreditnotes as i')
-            ->leftJoin('tblcurrencies as c', 'i.currency', '=', 'c.id')
+        $credits = TenantQuery::table('credit_notes', $slug, 'i')
+            ->leftJoin('currencies as c', 'i.currency', '=', 'c.id')
             ->select([
                 'i.total',
                 'c.name as currency_code',
@@ -341,7 +342,7 @@ trait DashboardDbHelper
     protected function getPaidInvoice($currency, $temp_slug = null, $default_currency = null, $user_id = null, ?string $startDate = null, ?string $endDate = null)
     {
 
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = $temp_slug ?? Session::get('tenant.slug');
 
         $user = Auth::user();
@@ -352,9 +353,9 @@ trait DashboardDbHelper
         $currencyModel = $this->getCurrency($currency);
         $targetCurrency = $currencyModel->name ?? 'DKK';
 
-        $invoices = $db->table($slug.'_tblinvoices as i')->where('i.status', InvoiceStatus::PAID->value)
-            ->leftJoin($slug.'_tblcreditnotes as cr', 'cr.reference_no', '=', 'i.id')
-            ->leftJoin('tblcurrencies as c', 'i.currency', '=', 'c.id')
+        $invoices = TenantQuery::table('invoices', $slug, 'i')->where('i.status', InvoiceStatus::PAID->value)
+            ->leftJoin('credit_notes as cr', fn ($j) => $j->on('cr.reference_no', '=', 'i.id')->where('cr.tenant_slug', '=', $slug))
+            ->leftJoin('currencies as c', 'i.currency', '=', 'c.id')
             ->select([
                 'i.total',
                 'c.name as currency_code',
@@ -411,7 +412,7 @@ trait DashboardDbHelper
 
     protected function getRecentTransaction($currency)
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = Session::get('tenant.slug');
 
         $user = Auth::user();
@@ -424,9 +425,9 @@ trait DashboardDbHelper
         $currencyModel = $this->getCurrency($currency);
         $targetCurrency = $currencyModel->name ?? 'DKK';
 
-        $invoices = $db->table($slug.'_tblinvoices as i')
-            ->leftJoin('tblcurrencies as c', 'i.currency', '=', 'c.id')
-            ->leftJoin($slug.'_tblcreditnotes as cr', 'cr.reference_no', '=', 'i.id')
+        $invoices = TenantQuery::table('invoices', $slug, 'i')
+            ->leftJoin('currencies as c', 'i.currency', '=', 'c.id')
+            ->leftJoin('credit_notes as cr', fn ($j) => $j->on('cr.reference_no', '=', 'i.id')->where('cr.tenant_slug', '=', $slug))
 
             ->select([
                 'i.*',
@@ -455,8 +456,8 @@ trait DashboardDbHelper
             });
 
         // Map expenses
-        $expenses = $db->table($slug.'_tblexpenses as e')
-            ->leftJoin('tblcurrencies as c', 'e.currency', '=', 'c.id')
+        $expenses = TenantQuery::table('expenses', $slug, 'e')
+            ->leftJoin('currencies as c', 'e.currency', '=', 'c.id')
 
             ->select([
                 'e.*',
@@ -493,10 +494,10 @@ trait DashboardDbHelper
 
     protected function getPendingInvoices($currency, ?string $startDate = null, ?string $endDate = null)
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = Session::get('tenant.slug');
 
-        return $db->table($slug.'_tblinvoices')
+        return TenantQuery::table('invoices', $slug)
             ->whereIn('status', [InvoiceStatus::UNPAID->value, InvoiceStatus::OVERDUE->value])
             ->when($startDate && $endDate, fn ($q) => $q->whereBetween('date', [$startDate, $endDate]))
             ->count('total');
@@ -504,7 +505,7 @@ trait DashboardDbHelper
 
     protected function getUnpaidInvoiceAmount($currency, ?string $startDate = null, ?string $endDate = null): string
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = Session::get('tenant.slug');
 
         $user = Auth::user();
@@ -514,10 +515,10 @@ trait DashboardDbHelper
         $currencyModel = $this->getCurrency($currency);
         $targetCurrency = $currencyModel->name ?? $baseCurrency;
 
-        $invoices = $db->table($slug.'_tblinvoices as i')
-            ->leftJoin($slug.'_tblcreditnotes as cr', 'cr.reference_no', '=', 'i.id')
-            ->leftJoin('tblcurrencies as c', 'i.currency', '=', 'c.id')
-            ->leftJoin($slug.'_tblinvoicepaymentrecords as pr', 'pr.invoiceid', '=', 'i.id')
+        $invoices = TenantQuery::table('invoices', $slug, 'i')
+            ->leftJoin('credit_notes as cr', fn ($j) => $j->on('cr.reference_no', '=', 'i.id')->where('cr.tenant_slug', '=', $slug))
+            ->leftJoin('currencies as c', 'i.currency', '=', 'c.id')
+            ->leftJoin('invoice_payment_records as pr', fn ($j) => $j->on('pr.invoiceid', '=', 'i.id')->where('pr.tenant_slug', '=', $slug))
             ->select([
                 'i.id',
                 'i.total',
@@ -562,20 +563,20 @@ trait DashboardDbHelper
 
     protected function getOverdueInvoices($currency)
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = Session::get('tenant.slug');
 
-        return $db->table($slug.'_tblinvoices')
+        return TenantQuery::table('invoices', $slug)
             ->where('status', InvoiceStatus::OVERDUE->value)
             ->count('total');
     }
 
     protected function getInvoicesCount($currency, $temp_slug = null, $user_id = null, ?string $startDate = null, ?string $endDate = null)
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = $temp_slug ?? Session::get('tenant.slug');
 
-        $query = $db->table($slug.'_tblinvoices');
+        $query = TenantQuery::table('invoices', $slug);
 
         if ($user_id) {
             $query->where('clientid', $user_id);
@@ -590,12 +591,12 @@ trait DashboardDbHelper
 
     protected function getMonthExpenses($currency)
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = Session::get('tenant.slug');
 
         $now = now();
 
-        return $db->table($slug.'_tblexpenses')
+        return TenantQuery::table('expenses', $slug)
             ->where('currency', $currency)
             ->whereYear('date', $now->year)
             ->whereMonth('date', $now->month)
@@ -604,28 +605,28 @@ trait DashboardDbHelper
 
     protected function getTotalExpenseCount(int $currency, ?string $startDate = null, ?string $endDate = null)
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = Session::get('tenant.slug');
 
-        return $db->table($slug.'_tblexpenses')
+        return TenantQuery::table('expenses', $slug)
             ->when($startDate && $endDate, fn ($q) => $q->whereBetween('date', [$startDate, $endDate]))
             ->count('amount');
     }
 
     protected function showModalForTemplate()
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
 
         $result = null;
 
         $slug = Session::get('tenant.slug');
-        $db->table($slug.'_tblpayment_modes')->count() == 0 ?
+        TenantQuery::table('payment_modes', $slug)->count() == 0 ?
           $result[] = ['name' => 'Payment Modes', 'redirect' => route('modes.create', ['locale' => app()->getLocale()])] : [];
 
-        $db->table($slug.'_tbltaxes')->count() == 0 ?
+        TenantQuery::table('taxes', $slug)->count() == 0 ?
           $result[] = ['name' => 'Tax Rates', 'redirect' => route('tax.create', ['locale' => app()->getLocale()])] : [];
 
-        $db->table($slug.'_tblclients')->count() == 0 ?
+        TenantQuery::table('clients', $slug)->count() == 0 ?
          ['name' => 'Customers', 'redirect' => route('customers.create', ['locale' => app()->getLocale()])] : [];
 
         return $result;

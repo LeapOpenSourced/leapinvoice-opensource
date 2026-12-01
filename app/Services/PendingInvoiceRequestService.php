@@ -6,6 +6,7 @@ use App\Contracts\PendingInvoiceRequestContract;
 use App\Helpers\ExpenseDbHelper;
 use App\Models\ExpenseAttachmentLink;
 use App\Models\PendingInvoiceRequest;
+use App\Support\TenantQuery;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Session;
 
@@ -33,8 +34,12 @@ class PendingInvoiceRequestService implements PendingInvoiceRequestContract
     public function addPendingRequestToExpense(array $data, PendingInvoiceRequest $pendingInvoiceRequest)
     {
         $slug = Session::get('tenant.slug');
-        $category = $data['category'] ?? 1;
-        $payment_mode = $data['payment_mode'] ?? 1;
+        // Fall back to this tenant's first category / default payment mode.
+        $category = $data['category']
+            ?? TenantQuery::table('expense_categories', $slug)->orderBy('id')->value('id')
+            ?? 0;
+        $payment_mode = $data['payment_mode']
+            ?? TenantQuery::table('payment_modes', $slug)->orderByDesc('selected_by_default')->orderBy('id')->value('id');
 
         $invoiceNumber = $pendingInvoiceRequest->meta_data['invoice_number'] ?? '';
         $companyName = trim((string) ($pendingInvoiceRequest->company_name ?? ''));
@@ -93,8 +98,8 @@ class PendingInvoiceRequestService implements PendingInvoiceRequestContract
             return null;
         }
 
-        $db = $this->connectToPerfexDatabase();
-        $row = $db->table('tblcurrencies')
+        $db = $this->tenantDb();
+        $row = $db->table('currencies')
             ->whereRaw('LOWER(name) = ?', [strtolower($name)])
             ->first();
 

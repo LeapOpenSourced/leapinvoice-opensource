@@ -157,8 +157,8 @@ class ExpenseController extends Controller
             }
 
             // Resolve ISO currency code from Perfex integer currency ID
-            $db = $this->connectToPerfexDatabase();
-            $currencyRow = $db->table('tblcurrencies')->where('id', $validated['currency'])->first();
+            $db = $this->tenantDb();
+            $currencyRow = $db->table('currencies')->where('id', $validated['currency'])->first();
             $currencyCode = $currencyRow?->name ?? 'DKK';
 
             $text = trim(($validated['expense_name'] ?? '').' '.($validated['note'] ?? ''));
@@ -226,8 +226,8 @@ class ExpenseController extends Controller
         // Map currency code -> Perfex currency ID
         $currencyId = null;
         if (! empty($parsed['currency'])) {
-            $db = $this->connectToPerfexDatabase();
-            $row = $db->table('tblcurrencies')
+            $db = $this->tenantDb();
+            $row = $db->table('currencies')
                 ->whereRaw('LOWER(name) = ?', [strtolower(trim($parsed['currency']))])
                 ->first();
             $currencyId = $row->id ?? null;
@@ -415,18 +415,6 @@ class ExpenseController extends Controller
         return redirect()
             ->route('expenses.index', ['locale' => app()->getLocale()])
             ->with('status', __('http_messages.expense_model_updated'));
-    }
-
-    private function crmConfig(): array
-    {
-        $baseUrl = trim((string) config('services.perfex_crm.base_url'));
-        $token = trim((string) config('services.perfex_crm.token'));
-
-        return [
-            'base_url' => rtrim($baseUrl, '/'),
-            'token' => $token,
-            'missing' => $baseUrl === '' || $token === '',
-        ];
     }
 
     public function destroy(Request $request, $locale, int $expense)

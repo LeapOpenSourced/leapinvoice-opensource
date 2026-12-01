@@ -14,6 +14,7 @@ use Cache;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Http;
+use App\Support\TenantQuery;
 
 class ExpenseService implements ExpenseContract
 {
@@ -33,16 +34,16 @@ class ExpenseService implements ExpenseContract
         $addedfrom = $withAttachment ? 2 : 1;
 
         if ($isApi) {
-            $db = $this->connectToPerfexDatabase();
-            $currency = $db->table('tblcurrencies')->where('name', $inputs['currency'])->first();
+            $db = $this->tenantDb();
+            $currency = $db->table('currencies')->where('name', $inputs['currency'])->first();
 
             $inputs['currency'] = $currency->id ?? 1;
 
-            $expense_category = $db->table($user->slug.'_tblexpenses_categories')->where('name', $inputs['category'])->first();
+            $expense_category = TenantQuery::table('expense_categories', $user->slug)->where('name', $inputs['category'])->first();
 
             if (! $expense_category) {
                 $inputs['category'] =
-                  $db->table($user->slug.'_tblexpenses_categories')
+                  TenantQuery::table('expense_categories', $user->slug)
                       ->insertGetId(['name' => $inputs['category'], 'description' => $inputs['category']]);
             } else {
                 $inputs['category'] = $expense_category->id;
@@ -57,7 +58,7 @@ class ExpenseService implements ExpenseContract
                     'selected_by_default' => 0,
                 ], $user->slug);
 
-                $inputs['paymentmode'] = $this->getPaymentModeName($inputs['paymentmode'], $user->slug)->id ?? 1;
+                $inputs['paymentmode'] = $this->getPaymentModeName($inputs['paymentmode'], $user->slug)->id ?? null;
 
             } else {
                 $inputs['paymentmode'] = $payment_mode->id;

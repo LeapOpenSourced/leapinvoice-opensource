@@ -11,6 +11,7 @@ use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\URL;
+use App\Support\Countries;
 use Laravel\Paddle\Billable;
 use Laravel\Passport\HasApiTokens;
 
@@ -211,7 +212,23 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public function isDenmark(): bool
     {
-        return (int) $this->country === (int) config('app.denmark_country_id', 57);
+        return $this->isInCountry('DK');
+    }
+
+    public function isHungary(): bool
+    {
+        return $this->isInCountry('HU');
+    }
+
+    /**
+     * users.country holds a countries.country_id; compare by ISO code so
+     * nothing depends on how the countries table was numbered.
+     */
+    public function isInCountry(string $iso2): bool
+    {
+        $id = Countries::idFor($iso2);
+
+        return $id !== null && (int) $this->country === $id;
     }
 
     public function invoiceLimit()

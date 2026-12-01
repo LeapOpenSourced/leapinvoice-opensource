@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Helpers\CustomerDbHelper;
-use App\Helpers\PerfexConnectionHelper;
+use App\Helpers\TenantConnectionHelper;
 use App\Models\ClientMember;
 use App\Models\LeapInvitation;
 use App\Models\User;
@@ -20,7 +20,7 @@ use Log;
 class ClientMemberController extends Controller
 {
     use CustomerDbHelper;
-    use PerfexConnectionHelper;
+    use TenantConnectionHelper;
 
     /**
      * Display a listing of the resource.
@@ -241,39 +241,6 @@ class ClientMemberController extends Controller
 
     private function userRegistrationValidator(Request $request)
     {
-        $perfexUrl = config('app.perfex.url');
-        $perfexApiKey = config('app.perfex.api_key');
-
-        $perfexClientId = config('app.perfex.client_id');
-        try {
-                $businessName = Str::of($request->business_name)
-                ->ascii()                     
-                ->replaceMatches('/[^A-Za-z0-9 ]+/', '')
-                ->squish()               
-                ->toString();
-            $response = $response = Http::asForm()
-                ->withHeaders([
-                    'Authorization' => $perfexApiKey,
-                    'Accept' => 'application/json',
-                ])
-                ->post($perfexUrl.'saas/api/create_tenant/'.$perfexClientId, [
-                    'name' => urlencode($businessName),
-                    'slug' => round(microtime(true) * 1000),
-                    'custom_domain' => round(microtime(true) * 1000).'.com',
-                ]);
-
-            if ($response->successful()) {
-                Artisan::call('app:deploy-tenants');
-
-                return ['msg' => 'Tenant created!', 'success' => true, 'tenant_id' => $response->json()['tenant_id'] ?? null];
-            } else {
-
-                return ['msg' => $response->body()->error ?? 'Invalid business name', 'success' => false];
-            }
-        } catch (\Exception $e) {
-            Log::error('Perfex API call failed: '.$e->getMessage());
-
-            return ['msg' => 'Unknown error occurred', 'success' => false];
-        }
+        return $this->createTenant($request->business_name);
     }
 }

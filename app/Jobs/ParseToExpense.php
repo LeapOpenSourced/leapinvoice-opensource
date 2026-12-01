@@ -10,6 +10,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\DB;
 use thiagoalessio\TesseractOCR\TesseractOCR;
 use Throwable;
 
@@ -77,7 +78,7 @@ class ParseToExpense implements ShouldQueue
                         'amount' => $expense['amount'] ?? 0,
                         'date' => $expense['transaction_date'] ?? now(),
                         'clientid' => 0,
-                        'currency' => $expense['currency'] ?? 'USD',
+                        'currency' => DB::table('currencies')->where('name', strtoupper((string) ($expense['currency'] ?? 'USD')))->value('id') ?? 1,
                         'tax' => $expense['vat'] ?? 0,
                         'tax2' => $expense['total_vat'] ?? 0,
                         'addedfrom' => 1,
@@ -85,7 +86,7 @@ class ParseToExpense implements ShouldQueue
                         'project_id' => null,
                         'create_invoice_billable' => 0,
                         'dateadded' => $expense['date'] ?? now(),
-                        'paymentmode' => 0,
+                        'paymentmode' => null,
                         'reference_no' => '',
                         'recurring' => null,
                         'repeat_every_custom' => null,

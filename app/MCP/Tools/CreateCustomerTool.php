@@ -2,6 +2,7 @@
 
 namespace App\MCP\Tools;
 
+use App\Support\Countries;
 use App\Contracts\CustomerContract;
 use App\Helpers\CustomerDbHelper;
 use App\MCP\Core\ToolInterface;
@@ -99,7 +100,7 @@ class CreateCustomerTool implements ToolInterface
             'city' => $validated['city'],
             'zip' => $validated['zip'],
             'datecreated' => now(),
-            'country' => $validated['country'],
+            'country' => Countries::resolveId($validated['country']),
             'company_email' => $validated['email'],
         ];
         $user = $context->user;

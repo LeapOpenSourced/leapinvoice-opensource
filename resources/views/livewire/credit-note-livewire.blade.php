@@ -1,7 +1,7 @@
 <div class="flex min-h-screen">
     <main class="flex-1 p-4 sm:p-8">
 
-        @if (auth()->user()->country === 100 && !$this->navSet)
+        @if (auth()->user()->isHungary() && !$this->navSet)
             <div class="mb-6 rounded-lg border border-amber-300 bg-amber-50 p-4 flex gap-3 items-start">
                 <svg class="w-6 h-6 text-amber-500 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"

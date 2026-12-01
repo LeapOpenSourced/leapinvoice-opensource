@@ -40,7 +40,7 @@ class TaxController extends Controller
 
         $payload = [
             'name' => $validated['tax_name'],
-            'taxrate' => $validated['tax_rate'] ?? '',
+            'taxrate' => (float) ($validated['tax_rate'] ?? 0),
         ];
 
         $result = $this->updateTax($tax, $payload);
@@ -64,7 +64,7 @@ class TaxController extends Controller
 
         $payload = [
             'name' => $validated['tax_name'],
-            'taxrate' => $validated['tax_rate'] ?? '',
+            'taxrate' => (float) ($validated['tax_rate'] ?? 0),
         ];
 
         $result = $this->createTax($payload);

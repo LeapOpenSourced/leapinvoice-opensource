@@ -12,6 +12,7 @@ use App\Models\User;
 use App\Models\VatReport;
 use Illuminate\Support\Facades\Session;
 use Storage;
+use App\Support\TenantQuery;
 
 trait CustomerDbHelper
 {
@@ -20,7 +21,7 @@ trait CustomerDbHelper
 
     protected function clearCustomerData(User $user)
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = Session::get('tenant.slug');
 
         InvoiceCredited::where('tenant_slug', $slug)->delete();
@@ -45,14 +46,14 @@ trait CustomerDbHelper
         }
         BankStatementFile::where('user_id', $user->id)->delete();
         // clear users information
-        $db->table($slug.'_tblclients')->delete();
-        $db->table($slug.'_tblexpenses')->delete();
-        $db->table($slug.'_tblinvoices')->delete();
-        $db->table($slug.'_tblinvoices')->delete();
-        $db->table($slug.'_tblcreditnotes')->delete();
-        $db->table($slug.'_tblitemable')->delete();
-        $db->table($slug.'_tblexpenses_categories')->delete();
-        $db->table($slug.'_tblitem_tax')->delete();
+        TenantQuery::table('clients', $slug)->delete();
+        TenantQuery::table('expenses', $slug)->delete();
+        TenantQuery::table('invoices', $slug)->delete();
+        TenantQuery::table('invoices', $slug)->delete();
+        TenantQuery::table('credit_notes', $slug)->delete();
+        TenantQuery::table('itemables', $slug)->delete();
+        TenantQuery::table('expense_categories', $slug)->delete();
+        TenantQuery::table('item_taxes', $slug)->delete();
 
         InvoiceEmail::where('slug', $slug)->delete();
         VatReport::where('user_id', $user->id)->delete();
@@ -60,42 +61,42 @@ trait CustomerDbHelper
 
     protected function updateCustomer(int $customerId, array $data)
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = Session::get('tenant.slug');
 
-        $db->table($slug.'_tblclients')
+        TenantQuery::table('clients', $slug)
             ->where('userid', $customerId)
             ->update($data);
 
-        return $db->table($slug.'_tblclients')
+        return TenantQuery::table('clients', $slug)
             ->where('userid', $customerId)
             ->first();
     }
 
     protected function retrieveCountries()
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = Session::get('tenant.slug');
 
-        return $db->table($slug.'_tblcountries')
+        return $db->table('countries')
             ->orderBy('short_name', 'asc')
             ->get();
     }
 
     protected function retrieveCountriesRegister()
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
 
-        return $db->table('tblcountries')
+        return $db->table('countries')
             ->orderBy('short_name', 'asc')
             ->get();
     }
 
     protected function retrieveCountry(int $countryId)
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
 
-        return $db->table('tblcountries')
+        return $db->table('countries')
             ->where('country_id', $countryId)
             ->orderBy('short_name', 'asc')
             ->first();
@@ -103,21 +104,17 @@ trait CustomerDbHelper
 
     protected function retrieveEvents()
     {
-        $db = $this->connectToPerfexDatabase();
-
-        return $db->table('tblnotifications')
-            ->orderBy('date', 'desc')
-            ->limit(10)
-            ->get();
+        // The old CRM backend's admin notification feed; no local equivalent.
+        return collect();
     }
 
     protected function retrieveCurrencies($toArray = false, $customArray = false, $slug = null,$nameOnly = false)
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = $slug ?? Session::get('tenant.slug');
 
         if ($customArray) {
-            return $db->table('tblcurrencies')
+            return $db->table('currencies')
                 ->select('id', 'name')
                 ->orderBy('name', 'asc')
                 ->get()
@@ -128,39 +125,40 @@ trait CustomerDbHelper
         }
 
         if($nameOnly){
-            return $db->table('tblcurrencies')
+            return $db->table('currencies')
                 ->pluck('name')
                 ->toArray();
         }
 
         if ($toArray) {
-            return $db->table('tblcurrencies')
+            return $db->table('currencies')
                 ->pluck('id')
                 ->toArray();
         }
 
-        return $db->table('tblcurrencies')
+        return $db->table('currencies')
             ->orderBy('name', 'asc')
             ->get();
     }
 
     protected function createCustomer(array $data, $slug = null)
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = $slug ?? Session::get('tenant.slug');
 
-        return $db->table($slug.'_tblclients')
-            ->insertGetId($data);
+        // clients' primary key is "userid"; PostgreSQL needs it named to return it.
+        return TenantQuery::table('clients', $slug)
+            ->insertGetId($data, 'userid');
     }
 
     protected function retrieveCustomersFromPerfex(int $perPage = 15)
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = Session::get('tenant.slug');
 
-        return $db->table($slug.'_tblclients as c')
-            ->leftJoin($slug.'_tblcountries as co', 'co.country_id', '=', 'c.country')
-            ->leftJoin('tblcurrencies as cu', 'cu.id', '=', 'c.default_currency')
+        return TenantQuery::table('clients', $slug, 'c')
+            ->leftJoin('countries as co', 'co.country_id', '=', 'c.country')
+            ->leftJoin('currencies as cu', 'cu.id', '=', 'c.default_currency')
 
             ->select([
                 'c.*',
@@ -176,31 +174,31 @@ trait CustomerDbHelper
 
     protected function hasCustomers()
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = Session::get('tenant.slug');
 
-        return $db->table($slug.'_tblclients')
+        return TenantQuery::table('clients', $slug)
             ->exists();
     }
 
     protected function hasPaymentModes()
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = Session::get('tenant.slug');
 
-        return $db->table($slug.'_tblpayment_modes')
+        return TenantQuery::table('payment_modes', $slug)
             ->exists();
     }
 
     protected function retrieveCustomersFromPerfexWithInvoices(int $perPage = 15, $search = null)
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = Session::get('tenant.slug');
 
-        return $db->table($slug.'_tblclients as c')
-            ->leftJoin($slug.'_tblcountries as co', 'co.country_id', '=', 'c.country')
-            ->leftJoin('tblcurrencies as cu', 'cu.id', '=', 'c.default_currency')
-            ->join($slug.'_tblinvoices as i', 'i.clientid', '=', 'c.userid')
+        return TenantQuery::table('clients', $slug, 'c')
+            ->leftJoin('countries as co', 'co.country_id', '=', 'c.country')
+            ->leftJoin('currencies as cu', 'cu.id', '=', 'c.default_currency')
+            ->join('invoices as i', fn ($j) => $j->on('i.clientid', '=', 'c.userid')->where('i.tenant_slug', '=', $slug))
             ->select([
                 'c.*',
                 'co.short_name as country_code',
@@ -217,7 +215,7 @@ trait CustomerDbHelper
                 'cu.symbol'
             )
             ->when($search, function ($query) use ($search) {
-                $query->where('c.company', 'like', "%$search%");
+                $query->whereLike('c.company', "%$search%");
             })
             ->havingRaw('COUNT(i.id) > 0')
             ->orderByDesc('invoices_count')
@@ -226,15 +224,15 @@ trait CustomerDbHelper
 
     protected function retrieveCustomerFromPerfex(int $customerId, $temp_slug = null)
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = Session::get('tenant.slug');
 
         if ($temp_slug) {
             $slug = $temp_slug;
         }
 
-        return $db->table($slug.'_tblclients as c')
-            ->leftJoin($slug.'_tblcountries as co', 'co.country_id', '=', 'c.country')
+        return TenantQuery::table('clients', $slug, 'c')
+            ->leftJoin('countries as co', 'co.country_id', '=', 'c.country')
             ->select([
                 'c.*',
                 'co.short_name as country_code',
@@ -246,10 +244,10 @@ trait CustomerDbHelper
 
     protected function retrieveCustomerFromPerfexName(?string $name, ?string $vat, $slug)
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
 
-        $query = $db->table($slug.'_tblclients as c')
-            ->leftJoin($slug.'_tblcountries as co', 'co.country_id', '=', 'c.country')
+        $query = TenantQuery::table('clients', $slug, 'c')
+            ->leftJoin('countries as co', 'co.country_id', '=', 'c.country')
             ->select([
                 'c.*',
                 'co.short_name as country_code',
@@ -263,7 +261,7 @@ trait CustomerDbHelper
 
         // fallback or additional filter
         if (! empty($name)) {
-            $query->where('company', 'LIKE', '%'.$name.'%');
+            $query->whereLike('company', '%'.$name.'%');
         }
 
         return $query->first();

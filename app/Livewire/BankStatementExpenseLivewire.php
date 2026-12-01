@@ -8,6 +8,7 @@ use App\Models\BankStatementFile;
 use Auth;
 use Livewire\Component;
 use Session;
+use App\Support\TenantQuery;
 
 class BankStatementExpenseLivewire extends Component
 {
@@ -160,13 +161,13 @@ class BankStatementExpenseLivewire extends Component
             ->withTrashed()
             ->get(['id', 'description', 'counterparty']);
 
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = Session::get('tenant.slug');
 
         foreach ($expenses as $expense) {
 
-            $this->matchCounts[$expense->id] = $db->table($slug.'_tblexpenses as c')
-                ->leftJoin($slug.'_tblexpenses_categories as co', 'co.id', '=', 'c.category')
+            $this->matchCounts[$expense->id] = TenantQuery::table('expenses', $slug, 'c')
+                ->leftJoin('expense_categories as co', fn ($j) => $j->on('co.id', '=', 'c.category')->where('co.tenant_slug', '=', $slug))
                 ->where(function ($query) use ($expense) {
                     $query->whereLike('co.name', $expense->counterparty)
                         ->orWhereLike('co.description', $expense->description)

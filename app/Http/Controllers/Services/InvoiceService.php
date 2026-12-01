@@ -89,7 +89,7 @@ class InvoiceService implements InvoiceContract
             'adjustment' => 0.00,
             'adminnote' => $inputs['note'] ?? '',
             'allowed_payment_modes' => 'a:2:{i:0;s:6:"paypal";i:1;s:6:"stripe";}',
-            'sale_agent' => config('app.perfex.client_id'),
+            'sale_agent' => null,
         ];
 
         if (! empty($inputs['billing_city'])) {
@@ -199,7 +199,7 @@ class InvoiceService implements InvoiceContract
             $payload['invoice_id'] = $invoice;
 
             // only works for hungary
-            if ($user->country === 100) {
+            if ($user->isHungary()) {
                 $navService->saveToNav($payload, $items);
 
             }

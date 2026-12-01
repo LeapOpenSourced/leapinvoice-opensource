@@ -8,7 +8,7 @@ use App\Contracts\SupportContract;
 use App\Helpers\CustomerDbHelper;
 use App\Helpers\DashboardDbHelper;
 use App\Helpers\ExpenseDbHelper;
-use App\Helpers\PerfexConnectionHelper;
+use App\Helpers\TenantConnectionHelper;
 use App\Helpers\TaxDbHelper;
 use App\Http\Requests\ProfileUpdateRequest;
 use App\Models\ClientMember;
@@ -32,7 +32,7 @@ class ProfileController extends Controller
     use CustomerDbHelper;
     use DashboardDbHelper;
     use ExpenseDbHelper;
-    use PerfexConnectionHelper;
+    use TenantConnectionHelper;
     use TaxDbHelper;
 
     public NavContract $navService;

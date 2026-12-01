@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Helpers\CustomerDbHelper;
-use App\Helpers\PerfexConnectionHelper;
+use App\Helpers\TenantConnectionHelper;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Artisan;
@@ -18,7 +18,7 @@ use Str;
 class GoogleController extends Controller
 {
     use CustomerDbHelper;
-    use PerfexConnectionHelper;
+    use TenantConnectionHelper;
 
     public function redirectToGoogle($locale)
     {
@@ -103,42 +103,6 @@ class GoogleController extends Controller
 
     private function userRegistrationValidatorOAuth($business_name)
     {
-        $perfexUrl = config('app.perfex.url');
-        $perfexApiKey = config('app.perfex.api_key');
-
-        $perfexClientId = config('app.perfex.client_id');
-        try {
-                    $businessName = Str::of($business_name)
-                ->ascii()                     
-                ->replaceMatches('/[^A-Za-z0-9 ]+/', '')
-                ->squish()               
-                ->toString();
-            $response = $response = Http::asForm()
-                ->withHeaders([
-                    'Authorization' => $perfexApiKey,
-                    'Accept' => 'application/json',
-                ])
-                ->post($perfexUrl.'saas/api/create_tenant/'.$perfexClientId, [
-                    'name' => urlencode($businessName),
-                    'slug' => round(microtime(true) * 1000),
-                    'custom_domain' => round(microtime(true) * 1000).'.com',
-                ]);
-
-            if ($response->successful()) {
-                Artisan::call('app:deploy-tenants');
-
-                return ['msg' => 'Tenant created!', 'success' => true, 'tenant_id' => $response->json()['tenant_id'] ?? null];
-            } else {
-                Log::error('Perfex API call failed: '.$response->body());
-                // Log the URL that was requested
-                Log::error('Requested URL: '.$perfexUrl.'saas/api/create_tenant/'.$perfexClientId);
-
-                return ['msg' => $response->body()->error ?? 'Invalid business name', 'success' => false];
-            }
-        } catch (Exception $e) {
-            Log::error('Perfex API call failed: '.$e->getMessage());
-
-            return ['msg' => 'Unknown error occurred', 'success' => false];
-        }
+        return $this->createTenant($business_name);
     }
 }

@@ -8,6 +8,7 @@ use PhpOffice\PhpSpreadsheet\Style\Border;
 use PhpOffice\PhpSpreadsheet\Style\Fill;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 use Session;
+use App\Support\TenantQuery;
 
 class InvoicesExport
 {
@@ -25,17 +26,17 @@ class InvoicesExport
 
     public function collection()
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = $this->slug ?? Session::get('tenant.slug');
 
         if (! $slug) {
             abort(404, 'Tenant slug is required');
         }
 
-        return $db->table($slug.'_tblinvoices as c')
-            ->join($slug.'_tblclients as co', 'co.userid', '=', 'c.clientid')
-            ->leftJoin('tblcurrencies as cu', 'cu.id', '=', 'c.currency')
-            ->leftJoin($slug.'_tblinvoicepaymentrecords as pr', 'pr.invoiceid', '=', 'c.id')
+        return TenantQuery::table('invoices', $slug, 'c')
+            ->join('clients as co', fn ($j) => $j->on('co.userid', '=', 'c.clientid')->where('co.tenant_slug', '=', $slug))
+            ->leftJoin('currencies as cu', 'cu.id', '=', 'c.currency')
+            ->leftJoin('invoice_payment_records as pr', fn ($j) => $j->on('pr.invoiceid', '=', 'c.id')->where('pr.tenant_slug', '=', $slug))
             ->select([
                 'c.formatted_number as invoice_number',
                 'c.datecreated',
@@ -43,16 +44,16 @@ class InvoicesExport
                 $db->raw('COALESCE(SUM(pr.amount),0) as paid_balance'),
                 $db->raw("(
                     SELECT COALESCE(SUM(amount),0)
-                    FROM {$slug}_tblcredits
-                    WHERE invoice_id = c.id
+                    FROM applied_credits
+                    WHERE invoice_id = c.id AND tenant_slug = c.tenant_slug
                 ) as credited_amount"),
 
                 $db->raw("(
                     COALESCE(SUM(pr.amount),0) +
                     (
                         SELECT COALESCE(SUM(amount),0)
-                        FROM {$slug}_tblcredits
-                        WHERE invoice_id = c.id
+                        FROM applied_credits
+                        WHERE invoice_id = c.id AND tenant_slug = c.tenant_slug
                     )
                 ) as overall_amount"),
 

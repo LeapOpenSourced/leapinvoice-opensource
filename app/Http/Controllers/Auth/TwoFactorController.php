@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Auth;
 
-use App\Helpers\PerfexConnectionHelper;
+use App\Helpers\TenantConnectionHelper;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Auth;
@@ -12,7 +12,7 @@ use Str;
 
 class TwoFactorController extends Controller
 {
-    use PerfexConnectionHelper;
+    use TenantConnectionHelper;
 
     public function settings()
     {

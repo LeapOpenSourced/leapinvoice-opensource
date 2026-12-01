@@ -81,7 +81,7 @@ class SupportService implements SupportContract
 
     public function customerSupportTickets(string $email, $isAdmin = false)
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
 
         if ($isAdmin) {
             return $db->table('tbltickets as t')
@@ -110,7 +110,7 @@ class SupportService implements SupportContract
 
     public function customerTicketReplies(string $email, int $ticketId, $isAdmin = false)
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
 
         $ticket = $db->table('tbltickets')
             ->where('email', $email)
@@ -139,7 +139,7 @@ class SupportService implements SupportContract
 
     public function customerTicketGroups()
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
 
         $groups = $db->table('tbltickets')
             ->selectRaw('
@@ -176,7 +176,7 @@ class SupportService implements SupportContract
 
     public function customerTicketDetails(string $email, int $ticketId, $isAdmin = false)
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
 
         $ticket = $db->table('tbltickets')
             ->where('email', $email)
@@ -205,7 +205,7 @@ class SupportService implements SupportContract
 
     public function customerReplyTicket(string $email, int $ticketId, string $message, Request $request, $isAdmin = false): array
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
 
         if ($isAdmin) {
             $ticket = $db->table('tbltickets')
@@ -336,7 +336,7 @@ class SupportService implements SupportContract
 
     public function customerTicketUpdate(int $ticketId, $isAdmin, $status)
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
 
         $db->table('tbltickets')
             ->where('ticketid', $ticketId)

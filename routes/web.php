@@ -118,7 +118,6 @@ Route::group([
 
             Route::get('/customers/create', [CustomerController::class, 'create'])->name('customers.create');
             Route::post('/customers', [CustomerController::class, 'store'])->name('customers.store');
-            Route::post('/customers/sync-crm', [CustomerController::class, 'syncMissingCrmIds'])->name('customers.sync-crm');
             Route::get('/customers/{customer}/edit', [CustomerController::class, 'edit'])->name('customers.edit');
             Route::patch('/customers/{customer}', [CustomerController::class, 'update'])->name('customers.update');
 
@@ -234,17 +233,20 @@ Route::group([
 
         });
 
-        Route::get('/customer-support', [ProfileController::class, 'support'])->name('profile.support.form');
-        Route::post('/customer-support', [ProfileController::class, 'support_submit'])->middleware('throttle:5,1')->name('profile.support.submit');
-        Route::get('/customer-tickets', [SupportController::class, 'customer_tickets'])->name('profile.support.tickets');
-        Route::get('/customer-tickets/{ticket}', [SupportController::class, 'ticket'])->name('profile.support.show-ticket');
-        Route::post('/customer-tickets/{ticket}', [SupportController::class, 'ticket_reply'])->middleware('throttle:5,1')->name('profile.support.reply');
+        // Support tickets used the old CRM backend's helpdesk; disabled unless configured.
+        if (config('app.support_tickets')) {
+            Route::get('/customer-support', [ProfileController::class, 'support'])->name('profile.support.form');
+            Route::post('/customer-support', [ProfileController::class, 'support_submit'])->middleware('throttle:5,1')->name('profile.support.submit');
+            Route::get('/customer-tickets', [SupportController::class, 'customer_tickets'])->name('profile.support.tickets');
+            Route::get('/customer-tickets/{ticket}', [SupportController::class, 'ticket'])->name('profile.support.show-ticket');
+            Route::post('/customer-tickets/{ticket}', [SupportController::class, 'ticket_reply'])->middleware('throttle:5,1')->name('profile.support.reply');
 
-        Route::patch('/admin/support/{ticket}/status', [SupportController::class, 'update_ticket'])
-            ->name('admin.support.update-status');
+            Route::patch('/admin/support/{ticket}/status', [SupportController::class, 'update_ticket'])
+                ->name('admin.support.update-status');
 
-        Route::delete('/admin/support/{ticket}', [SupportController::class, 'remove_ticket'])
-            ->name('admin.support.delete');
+            Route::delete('/admin/support/{ticket}', [SupportController::class, 'remove_ticket'])
+                ->name('admin.support.delete');
+        }
     });
 
     Route::middleware([OnboardingMiddleWare::class])->group(function () {

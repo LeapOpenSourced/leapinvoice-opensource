@@ -93,8 +93,8 @@ class InvoiceLivewire extends Component
 
         $this->navService = $navContract;
 
-        // require nav invoice if from hungary, hungary is id 100
-        if ($user->country == 100) {
+        // require nav invoice if from hungary
+        if ($user->isHungary()) {
             $this->requiredNav = true;
         }
 

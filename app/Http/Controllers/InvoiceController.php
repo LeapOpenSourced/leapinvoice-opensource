@@ -245,7 +245,7 @@ class InvoiceController extends Controller
             'token' => json_encode($currencyRates),
             'adminnote' => $validated['note'] ?? '',
             'allowed_payment_modes' => 'a:2:{i:0;s:6:"paypal";i:1;s:6:"stripe";}',
-            'sale_agent' => config('app.perfex.client_id'),
+            'sale_agent' => null,
         ];
 
         if (! empty($validated['billing_city'])) {
@@ -356,7 +356,7 @@ class InvoiceController extends Controller
             $payload['invoice_id'] = $invoice;
 
             // only works for hungary
-            if ($user->country === 100) {
+            if ($user->isHungary()) {
                 $this->navService->saveToNav($payload, $items);
 
             }
@@ -1131,7 +1131,7 @@ class InvoiceController extends Controller
             'adjustment' => 0.00,
             'adminnote' => $validated['note'] ?? '',
             'allowed_payment_modes' => 'a:2:{i:0;s:6:"paypal";i:1;s:6:"stripe";}',
-            'sale_agent' => config('app.perfex.client_id'),
+            'sale_agent' => null,
         ];
 
         if (! empty($validated['billing_city'])) {
@@ -1301,7 +1301,7 @@ class InvoiceController extends Controller
         $currencyId = $invoice_model->currency;
         $user = Auth::user();
 
-        if ($user->country == 100) {
+        if ($user->isHungary()) {
             $nav_invoice = NavInvoice::where('invoice_id', $invoice)->where('tenant_slug', $slug)->first();
             if (! $nav_invoice) {
                 return ['error' => __('credits.invoice_need_nav')];
@@ -1374,7 +1374,7 @@ class InvoiceController extends Controller
 
             InvoiceCredited::create(['invoice_id' => $invoice, 'credit_note_id' => $credit_note_id, 'tenant_slug' => $slug])->save();
 
-            if ($user->country === 100) {
+            if ($user->isHungary()) {
                 $credit_note = (array) $this->retrieveCreditNoteFromPerfex($credit_note_id);
 
                 $this->navService->saveToNav((array) $credit_note, (array) $invoice_items, false, Itemables::CREDIT_NOTE, credit_id: $credit_note_id);
@@ -1708,7 +1708,7 @@ class InvoiceController extends Controller
             'adjustment' => 0.00,
             'adminnote' => $invoice_model->adminnote,
             'allowed_payment_modes' => 'a:2:{i:0;s:6:"paypal";i:1;s:6:"stripe";}',
-            'sale_agent' => config('app.perfex.client_id'),
+            'sale_agent' => null,
         ];
 
         $newInvoice = $this->createNewInvoice($payload);
@@ -1775,7 +1775,7 @@ class InvoiceController extends Controller
             $payload['invoice_id'] = $newInvoice;
 
             // only works for hungary
-            if ($user->country === 100) {
+            if ($user->isHungary()) {
                 $this->navService->saveToNav($payload, $items);
 
             }

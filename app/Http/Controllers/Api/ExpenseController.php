@@ -3,9 +3,10 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Tenant;
+use App\Support\TenantQuery;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Validator;
 
 class ExpenseController extends Controller
@@ -33,88 +34,69 @@ class ExpenseController extends Controller
             return $this->validationErrorResponse($validator->errors()->toArray(), 'Expense Add Fail');
         }
 
-        $crmConfig = $this->crmConfig();
-        if ($crmConfig['missing']) {
-            return response()->json([
-                'status' => false,
-                'message' => 'CRM integration is not configured.',
-            ], 500);
-        }
-
-        $token = trim((string) $request->header('authtoken'));
-        if ($token === '') {
-            return response()->json([
-                'status' => false,
-                'message' => 'Authentication token is required.',
-            ], 401);
+        $slug = $this->tenantSlug($request);
+        if ($slug === null) {
+            return $this->noTenantResponse();
         }
 
         $payload = $this->expensePayload($validator->validated());
-        $response = Http::withHeaders([
-            'authtoken' => $token,
-        ])->post($crmConfig['base_url'].'/api/expenses', $payload);
+        $payload['addedfrom'] = $request->user()->id;
+        $payload['dateadded'] = now();
 
-        return $this->proxyResponse($response, 'Expense Add Fail');
+        $id = TenantQuery::table('expenses', $slug)->insertGetId($payload);
+
+        return response()->json([
+            'status' => true,
+            'message' => 'Expense Added Successfully',
+            'id' => $id,
+        ]);
     }
 
     public function show(Request $request, string $expenseId): JsonResponse
     {
-        $crmConfig = $this->crmConfig();
-        if ($crmConfig['missing']) {
-            return response()->json([
-                'status' => false,
-                'message' => 'CRM integration is not configured.',
-            ], 500);
+        $slug = $this->tenantSlug($request);
+        if ($slug === null) {
+            return $this->noTenantResponse();
         }
 
-        $token = trim((string) $request->header('authtoken'));
-        if ($token === '') {
-            return response()->json([
-                'status' => false,
-                'message' => 'Authentication token is required.',
-            ], 401);
+        $expense = TenantQuery::table('expenses', $slug)->where('id', (int) $expenseId)->first();
+
+        if (! $expense) {
+            return response()->json(['status' => false, 'message' => 'No data were found.'], 404);
         }
 
-        $response = Http::withHeaders([
-            'authtoken' => $token,
-        ])->get($crmConfig['base_url'].'/api/expenses/'.$expenseId);
-
-        return $this->proxyResponse($response, 'No data were found.');
+        return response()->json($expense);
     }
 
     public function destroy(Request $request, string $expenseId): JsonResponse
     {
-        $crmConfig = $this->crmConfig();
-        if ($crmConfig['missing']) {
-            return response()->json([
-                'status' => false,
-                'message' => 'CRM integration is not configured.',
-            ], 500);
+        $slug = $this->tenantSlug($request);
+        if ($slug === null) {
+            return $this->noTenantResponse();
         }
 
-        $token = trim((string) $request->header('authtoken'));
-        if ($token === '') {
-            return response()->json([
-                'status' => false,
-                'message' => 'Authentication token is required.',
-            ], 401);
+        $deleted = TenantQuery::table('expenses', $slug)->where('id', (int) $expenseId)->delete();
+
+        if (! $deleted) {
+            return response()->json(['status' => false, 'message' => 'Expense Delete Fail'], 404);
         }
 
-        $response = Http::withHeaders([
-            'authtoken' => $token,
-        ])->delete($crmConfig['base_url'].'/api/expenses/'.$expenseId);
-
-        return $this->proxyResponse($response, 'Expense Delete Fail');
+        return response()->json(['status' => true, 'message' => 'Expense Deleted Successfully']);
     }
 
-    private function crmConfig(): array
+    private function tenantSlug(Request $request): ?string
     {
-        $baseUrl = trim((string) config('services.perfex_crm.base_url'));
+        $tenantId = $request->user()?->tenant_id;
 
-        return [
-            'base_url' => rtrim($baseUrl, '/'),
-            'missing' => $baseUrl === '',
-        ];
+        return $tenantId ? Tenant::whereKey($tenantId)->value('slug') : null;
+    }
+
+    private function noTenantResponse(): JsonResponse
+    {
+        return response()->json([
+            'status' => false,
+            'message' => 'Your account is not linked to a company yet.',
+        ], 409);
     }
 
     private function expensePayload(array $validated): array
@@ -137,27 +119,6 @@ class ExpenseController extends Controller
         ];
 
         return array_filter($payload, static fn ($value) => $value !== null && $value !== '');
-    }
-
-    private function proxyResponse($response, string $fallbackMessage): JsonResponse
-    {
-        $statusCode = $response->status();
-        $json = $response->json();
-
-        if ($response->ok() && is_array($json)) {
-            if (data_get($json, 'status') === false) {
-                $errorStatus = $fallbackMessage === 'No data were found.' ? 404 : 400;
-
-                return response()->json($json, $errorStatus);
-            }
-
-            return response()->json($json, $statusCode);
-        }
-
-        return response()->json([
-            'status' => false,
-            'message' => (string) data_get($json, 'message', $fallbackMessage),
-        ], $statusCode >= 400 ? $statusCode : 400);
     }
 
     private function validationErrorResponse(array $errors, string $message): JsonResponse

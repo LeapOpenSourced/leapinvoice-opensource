@@ -7,6 +7,7 @@ use App\Enums\Itemables;
 use App\Models\CurrencyRate;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Session;
+use App\Support\TenantQuery;
 
 trait InvoiceDbHelper
 {
@@ -15,15 +16,15 @@ trait InvoiceDbHelper
 
     protected function checkIfHaveInvoiceDue()
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = Session::get('tenant.slug');
         $user = Auth::user();
 
         $dueCount = $user->overdue_day_count;
 
-        $hasDue = $db->table($slug.'_tblinvoices')
+        $hasDue = TenantQuery::table('invoices', $slug)
             ->where('status', 1)
-            ->whereRaw('DATEDIFF(NOW(), duedate) >= ?', [$dueCount])
+            ->whereDate('duedate', '<=', now()->subDays((int) $dueCount)->toDateString())
             ->exists();
 
         return $hasDue;
@@ -31,19 +32,19 @@ trait InvoiceDbHelper
 
     protected function getCurrencyInvoice($currency)
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = Session::get('tenant.slug');
 
         if ($currency == 0) {
-            return $db->table('tblcurrencies')->first();
+            return $db->table('currencies')->first();
         }
 
-        return $db->table('tblcurrencies')->where('id', $currency)->first();
+        return $db->table('currencies')->where('id', $currency)->first();
     }
 
     protected function retrieveInvoicesFromPerfex(int $perPage = 15, ?int $currency = null, $search = '', $orderBy = 'c.datecreated', $orderDirection = 'desc', $tempSlug = null, $startDate = null, $endDate = null)
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = $tempSlug ?? Session::get('tenant.slug');
 
         $user = Auth::user();
@@ -55,32 +56,32 @@ trait InvoiceDbHelper
         $targetCurrency = $currencyModel->name ?? $baseCurrency;
 
         // Fetch invoices
-        $paginator = $db->table($slug.'_tblinvoices as c')
-            ->join($slug.'_tblclients as co', 'co.userid', '=', 'c.clientid')
-            ->leftJoin($slug.'_tblcreditnotes as cr', 'cr.reference_no', '=', 'c.id')
-            ->leftJoin('tblcurrencies as cu', 'cu.id', '=', 'c.currency')
-            ->leftJoin($slug.'_tblinvoicepaymentrecords as pr', 'pr.invoiceid', '=', 'c.id')
+        $paginator = TenantQuery::table('invoices', $slug, 'c')
+            ->join('clients as co', fn ($j) => $j->on('co.userid', '=', 'c.clientid')->where('co.tenant_slug', '=', $slug))
+            ->leftJoin('credit_notes as cr', fn ($j) => $j->on('cr.reference_no', '=', 'c.id')->where('cr.tenant_slug', '=', $slug))
+            ->leftJoin('currencies as cu', 'cu.id', '=', 'c.currency')
+            ->leftJoin('invoice_payment_records as pr', fn ($j) => $j->on('pr.invoiceid', '=', 'c.id')->where('pr.tenant_slug', '=', $slug))
             ->select([
                 'cr.reference_no',
                 'c.*',
                 $db->raw('COALESCE(SUM(pr.amount), 0) as paid_balance'),
                 $db->raw("(
             SELECT COALESCE(SUM(amount),0)
-            FROM {$slug}_tblcredits
-            WHERE invoice_id = c.id
+            FROM applied_credits
+            WHERE invoice_id = c.id AND tenant_slug = c.tenant_slug
         ) as credited_amount"),
                 $db->raw("(
     COALESCE(SUM(pr.amount), 0)
     +
     (
         SELECT COALESCE(SUM(amount),0)
-        FROM {$slug}_tblcredits
-        WHERE invoice_id = c.id
+        FROM applied_credits
+        WHERE invoice_id = c.id AND tenant_slug = c.tenant_slug
     )) as overall_amount"),
 
                 $db->raw('
     CASE
-        WHEN (c.duedate < NOW() AND c.status != 2 ) THEN 1
+        WHEN (c.duedate < CURRENT_TIMESTAMP AND c.status != 2 ) THEN 1
         ELSE 0
     END AS is_due
 '),
@@ -109,11 +110,11 @@ trait InvoiceDbHelper
             ])->where(function ($query) use ($search) {
                 if ($search) {
                     $query
-                        ->where('c.formatted_number', 'like', "%$search%")
-                        ->orWhere('co.company', 'like', "%$search%");
+                        ->whereLike('c.formatted_number', "%$search%")
+                        ->orWhereLike('co.company', "%$search%");
                 }
             })
-            ->groupBy('c.id')
+            ->groupBy('c.id', 'cr.reference_no', 'co.company', 'cu.name', 'cu.symbol')
             ->orderBy($orderBy, $orderDirection)
             ->paginate($perPage);
 
@@ -153,7 +154,7 @@ trait InvoiceDbHelper
     protected function retrieveInvoicesFromPerfexAI(?int $currency = null, $search = '', $orderBy = 'c.datecreated',
         $orderDirection = 'desc', $tempSlug = null, $dateFrom = null, $dateTo = null)
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = $tempSlug ?? Session::get('tenant.slug');
 
         $user = Auth::user();
@@ -165,32 +166,32 @@ trait InvoiceDbHelper
         $targetCurrency = $currencyModel->name ?? $baseCurrency;
 
         // Fetch invoices
-        $paginator = $db->table($slug.'_tblinvoices as c')
-            ->join($slug.'_tblclients as co', 'co.userid', '=', 'c.clientid')
-            ->leftJoin($slug.'_tblcreditnotes as cr', 'cr.reference_no', '=', 'c.id')
-            ->leftJoin('tblcurrencies as cu', 'cu.id', '=', 'c.currency')
-            ->leftJoin($slug.'_tblinvoicepaymentrecords as pr', 'pr.invoiceid', '=', 'c.id')
+        $paginator = TenantQuery::table('invoices', $slug, 'c')
+            ->join('clients as co', fn ($j) => $j->on('co.userid', '=', 'c.clientid')->where('co.tenant_slug', '=', $slug))
+            ->leftJoin('credit_notes as cr', fn ($j) => $j->on('cr.reference_no', '=', 'c.id')->where('cr.tenant_slug', '=', $slug))
+            ->leftJoin('currencies as cu', 'cu.id', '=', 'c.currency')
+            ->leftJoin('invoice_payment_records as pr', fn ($j) => $j->on('pr.invoiceid', '=', 'c.id')->where('pr.tenant_slug', '=', $slug))
             ->select([
                 'cr.reference_no',
                 'c.*',
                 $db->raw('COALESCE(SUM(pr.amount), 0) as paid_balance'),
                 $db->raw("(
             SELECT COALESCE(SUM(amount),0)
-            FROM {$slug}_tblcredits
-            WHERE invoice_id = c.id
+            FROM applied_credits
+            WHERE invoice_id = c.id AND tenant_slug = c.tenant_slug
         ) as credited_amount"),
                 $db->raw("(
     COALESCE(SUM(pr.amount), 0)
     +
     (
         SELECT COALESCE(SUM(amount),0)
-        FROM {$slug}_tblcredits
-        WHERE invoice_id = c.id
+        FROM applied_credits
+        WHERE invoice_id = c.id AND tenant_slug = c.tenant_slug
     )) as overall_amount"),
 
                 $db->raw('
     CASE
-        WHEN (c.duedate < NOW() AND c.status != 2 ) THEN 1
+        WHEN (c.duedate < CURRENT_TIMESTAMP AND c.status != 2 ) THEN 1
         ELSE 0
     END AS is_due
 '),
@@ -219,14 +220,14 @@ trait InvoiceDbHelper
             ])->where(function ($query) use ($search) {
                 if ($search) {
                     $query
-                        ->where('c.formatted_number', 'like', "%$search%")
-                        ->orWhere('co.company', 'like', "%$search%");
+                        ->whereLike('c.formatted_number', "%$search%")
+                        ->orWhereLike('co.company', "%$search%");
                 }
             })
             ->when($dateFrom && $dateTo, function ($query) use ($dateFrom, $dateTo) {
                 $query->whereBetween('c.date', [$dateFrom, $dateTo]);
             })
-            ->groupBy('c.id')
+            ->groupBy('c.id', 'cr.reference_no', 'co.company', 'cu.name', 'cu.symbol')
             ->orderBy($orderBy, $orderDirection)
             ->limit(10)
             ->get();
@@ -266,7 +267,7 @@ trait InvoiceDbHelper
 
     protected function retrieveInvoicesFromPerfexDue(?int $currency = null)
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = Session::get('tenant.slug');
 
         $user = Auth::user();
@@ -279,30 +280,30 @@ trait InvoiceDbHelper
         $targetCurrency = $currencyModel->name ?? $baseCurrency;
 
         // Fetch invoices
-        $data = $db->table($slug.'_tblinvoices as c')
-            ->join($slug.'_tblclients as co', 'co.userid', '=', 'c.clientid')
-            ->leftJoin('tblcurrencies as cu', 'cu.id', '=', 'c.currency')
-            ->leftJoin($slug.'_tblinvoicepaymentrecords as pr', 'pr.invoiceid', '=', 'c.id')
+        $data = TenantQuery::table('invoices', $slug, 'c')
+            ->join('clients as co', fn ($j) => $j->on('co.userid', '=', 'c.clientid')->where('co.tenant_slug', '=', $slug))
+            ->leftJoin('currencies as cu', 'cu.id', '=', 'c.currency')
+            ->leftJoin('invoice_payment_records as pr', fn ($j) => $j->on('pr.invoiceid', '=', 'c.id')->where('pr.tenant_slug', '=', $slug))
             ->select([
                 'c.*',
                 $db->raw('COALESCE(SUM(pr.amount), 0) as paid_balance'),
                 $db->raw("(
             SELECT COALESCE(SUM(amount),0)
-            FROM {$slug}_tblcredits
-            WHERE invoice_id = c.id
+            FROM applied_credits
+            WHERE invoice_id = c.id AND tenant_slug = c.tenant_slug
         ) as credited_amount"),
                 $db->raw("(
     COALESCE(SUM(pr.amount), 0)
     +
     (
         SELECT COALESCE(SUM(amount),0)
-        FROM {$slug}_tblcredits
-        WHERE invoice_id = c.id
+        FROM applied_credits
+        WHERE invoice_id = c.id AND tenant_slug = c.tenant_slug
     )) as overall_amount"),
 
                 $db->raw('
     CASE
-        WHEN (c.duedate < NOW() AND c.status != 2 ) THEN 1
+        WHEN (c.duedate < CURRENT_TIMESTAMP AND c.status != 2 ) THEN 1
         ELSE 0
     END AS is_due
 '),
@@ -329,8 +330,8 @@ trait InvoiceDbHelper
             END as status_color
         "),
             ])->where('status', 1)
-            ->whereRaw('DATEDIFF(NOW(), duedate) >= ?', [$dueCount])
-            ->groupBy('c.id')->get();
+            ->whereDate('duedate', '<=', now()->subDays((int) $dueCount)->toDateString())
+            ->groupBy('c.id', 'co.company', 'cu.name', 'cu.symbol')->get();
 
         // Load rates ONCE
         $rates = CurrencyRate::where('from_currency_code', $baseCurrency)->pluck('rate', 'currency_code')->toArray();
@@ -368,7 +369,7 @@ trait InvoiceDbHelper
     protected function retrieveInvoicesFromPerfexPublic(int $perPage = 15, ?int $currency = null, $search = '', $orderBy = 'c.datecreated', $orderDirection = 'desc',
         $tenant_slug = null, $user_currency = null, $user_id = null)
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = $tenant_slug;
 
         $userCurrency = $this->getCurrencyInvoice($user_currency);
@@ -378,30 +379,30 @@ trait InvoiceDbHelper
         $targetCurrency = $currencyModel->name ?? $baseCurrency;
 
         // Fetch invoices
-        $paginator = $db->table($slug.'_tblinvoices as c')
-            ->join($slug.'_tblclients as co', 'co.userid', '=', 'c.clientid')
-            ->leftJoin('tblcurrencies as cu', 'cu.id', '=', 'c.currency')
-            ->leftJoin($slug.'_tblinvoicepaymentrecords as pr', 'pr.invoiceid', '=', 'c.id')
+        $paginator = TenantQuery::table('invoices', $slug, 'c')
+            ->join('clients as co', fn ($j) => $j->on('co.userid', '=', 'c.clientid')->where('co.tenant_slug', '=', $slug))
+            ->leftJoin('currencies as cu', 'cu.id', '=', 'c.currency')
+            ->leftJoin('invoice_payment_records as pr', fn ($j) => $j->on('pr.invoiceid', '=', 'c.id')->where('pr.tenant_slug', '=', $slug))
             ->select([
                 'c.*',
                 $db->raw('COALESCE(SUM(pr.amount), 0) as paid_balance'),
                 $db->raw("(
             SELECT COALESCE(SUM(amount),0)
-            FROM {$slug}_tblcredits
-            WHERE invoice_id = c.id
+            FROM applied_credits
+            WHERE invoice_id = c.id AND tenant_slug = c.tenant_slug
         ) as credited_amount"),
                 $db->raw("(
     COALESCE(SUM(pr.amount), 0)
     +
     (
         SELECT COALESCE(SUM(amount),0)
-        FROM {$slug}_tblcredits
-        WHERE invoice_id = c.id
+        FROM applied_credits
+        WHERE invoice_id = c.id AND tenant_slug = c.tenant_slug
     )) as overall_amount"),
 
                 $db->raw('
     CASE
-        WHEN (c.duedate < NOW() AND c.status != 2 ) THEN 1
+        WHEN (c.duedate < CURRENT_TIMESTAMP AND c.status != 2 ) THEN 1
         ELSE 0
     END AS is_due
 '),
@@ -430,14 +431,14 @@ trait InvoiceDbHelper
             ])->where(function ($query) use ($search) {
                 if ($search) {
                     $query
-                        ->where('c.formatted_number', 'like', "%$search%")
-                        ->orWhere('co.company', 'like', "%$search%");
+                        ->whereLike('c.formatted_number', "%$search%")
+                        ->orWhereLike('co.company', "%$search%");
                 }
             })
             ->when($user_id, function ($query) use ($user_id) {
                 $query->where('co.userid', $user_id);
             })
-            ->groupBy('c.id')
+            ->groupBy('c.id', 'co.userid', 'co.company', 'cu.name', 'cu.symbol')
             ->orderBy($orderBy, $orderDirection)
             ->paginate($perPage);
 
@@ -476,37 +477,37 @@ trait InvoiceDbHelper
 
     protected function retrievePaymentRecords(int $invoiceId)
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = Session::get('tenant.slug');
 
-        return $db->table($slug.'_tblinvoicepaymentrecords as pr')
-            ->join($slug.'_tblpayment_modes as pa', 'pa.id', '=', 'pr.paymentmode')
+        return TenantQuery::table('invoice_payment_records', $slug, 'pr')
+            ->join('payment_modes as pa', fn ($j) => $j->on('pa.id', '=', 'pr.paymentmode')->where('pa.tenant_slug', '=', $slug))
             ->where('invoiceid', $invoiceId)->get();
     }
 
     protected function retrieveCredits(int $invoiceId)
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = Session::get('tenant.slug');
 
-        return $db->table($slug.'_tblcredits as pr')
-            ->join($slug.'_tblcreditnotes as pa', 'pa.id', '=', 'pr.credit_id')
+        return TenantQuery::table('applied_credits', $slug, 'pr')
+            ->join('credit_notes as pa', fn ($j) => $j->on('pa.id', '=', 'pr.credit_id')->where('pa.tenant_slug', '=', $slug))
             ->select(['pr.amount as credited', 'pr.invoice_id', 'pa.*', 'pr.date_applied as daterecorded'])
             ->where('pr.invoice_id', $invoiceId)->get();
     }
 
     protected function retrieveInvoiceFromPerfex(int $invoiceId, $temp_slug = null)
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = Session::get('tenant.slug');
 
         if ($temp_slug) {
             $slug = $temp_slug;
         }
 
-        return $db->table($slug.'_tblinvoices as c')
-            ->join($slug.'_tblclients as co', 'co.userid', '=', 'c.clientid')
-            ->leftJoin('tblcurrencies as cu', 'cu.id', '=', 'c.currency')
+        return TenantQuery::table('invoices', $slug, 'c')
+            ->join('clients as co', fn ($j) => $j->on('co.userid', '=', 'c.clientid')->where('co.tenant_slug', '=', $slug))
+            ->leftJoin('currencies as cu', 'cu.id', '=', 'c.currency')
 
             ->select([
                 'c.*',
@@ -539,17 +540,17 @@ trait InvoiceDbHelper
             ])->where('c.id', $invoiceId)->first();
     }
 
-    protected function markInvoiceAsPaidInPerfex(int $invoiceId, array $data, $payment_method = 'bank', $tempslug = null)
+    protected function markInvoiceAsPaidInPerfex(int $invoiceId, array $data, $payment_method = null, $tempslug = null)
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = $tempslug ?? Session::get('tenant.slug');
         $status = InvoiceStatus::UNPAID->value;
 
-        $totalPaid = $db->table($slug.'_tblinvoicepaymentrecords')
+        $totalPaid = TenantQuery::table('invoice_payment_records', $slug)
             ->where('invoiceid', $invoiceId)
             ->sum('amount') + $data['amount_pay'] ?? 0;
 
-        $remainingAmount = $db->table($slug.'_tblinvoices')
+        $remainingAmount = TenantQuery::table('invoices', $slug)
             ->where('id', $invoiceId)
             ->value('total') - $totalPaid;
 
@@ -559,7 +560,7 @@ trait InvoiceDbHelper
             $status = InvoiceStatus::PARTIALLY_PAID->value;
         }
 
-        $db->table($slug.'_tblinvoicepaymentrecords')
+        TenantQuery::table('invoice_payment_records', $slug)
             ->insert([
                 'invoiceid' => $invoiceId,
                 'date' => date('Y-m-d'),
@@ -569,14 +570,14 @@ trait InvoiceDbHelper
                 'note' => $data['note'] ?? 'Marked as paid via Invoiceable',
             ]);
 
-        return $db->table($slug.'_tblinvoices')
+        return TenantQuery::table('invoices', $slug)
             ->where('id', $invoiceId)
             ->update(['status' => $status]);
     }
 
     protected function getInvoiceItems(int $invoiceId, bool $isArray = false, $temp_slug = null)
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = Session::get('tenant.slug');
 
         if ($temp_slug) {
@@ -584,8 +585,8 @@ trait InvoiceDbHelper
         }
 
         if ($isArray) {
-            return $db->table($slug.'_tblitemable as ti')
-                ->leftJoin($slug.'_tblitem_tax as tb', 'tb.itemid', '=', 'ti.id')
+            return TenantQuery::table('itemables', $slug, 'ti')
+                ->leftJoin('item_taxes as tb', fn ($j) => $j->on('tb.itemid', '=', 'ti.id')->where('tb.tenant_slug', '=', $slug))
                 ->where('ti.rel_id', $invoiceId)
                 ->where('ti.rel_type', Itemables::INVOICE->value)
                 ->orderBy('ti.item_order', 'desc')
@@ -593,8 +594,8 @@ trait InvoiceDbHelper
 
         }
 
-        $items = $db->table($slug.'_tblitemable as ti')
-            ->leftJoin($slug.'_tblitem_tax as tb', 'tb.itemid', '=', 'ti.id')
+        $items = TenantQuery::table('itemables', $slug, 'ti')
+            ->leftJoin('item_taxes as tb', fn ($j) => $j->on('tb.itemid', '=', 'ti.id')->where('tb.tenant_slug', '=', $slug))
             ->where('ti.rel_id', $invoiceId)
             ->where('ti.rel_type', Itemables::INVOICE->value)
             ->orderBy('ti.item_order', 'desc')
@@ -605,7 +606,7 @@ trait InvoiceDbHelper
 
     protected function insertItemToInvoice(int $invoiceId, array $items, $slug = null)
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = $slug ?? Session::get('tenant.slug');
         $success = false;
         if (empty($items)) {
@@ -613,7 +614,7 @@ trait InvoiceDbHelper
         }
 
         foreach ($items as $item) {
-            $id = $db->table($slug.'_tblitemable')->insertGetId([
+            $id = TenantQuery::table('itemables', $slug)->insertGetId([
                 'rel_id' => $invoiceId,
                 'rel_type' => Itemables::INVOICE->value,
                 'description' => $item['description'],
@@ -625,7 +626,7 @@ trait InvoiceDbHelper
             ]);
 
             if ($item['tax'] != null) {
-                $db->table($slug.'_tblitem_tax')->insert([
+                TenantQuery::table('item_taxes', $slug)->insert([
                     'rel_id' => $invoiceId,
                     'itemid' => $id,
                     'rel_type' => Itemables::INVOICE->value,
@@ -643,23 +644,23 @@ trait InvoiceDbHelper
 
     protected function modifySubTotal(int $invoiceId, array $items, $slug = null)
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = $slug ?? Session::get('tenant.slug');
 
-        return $db->table($slug.'_tblinvoices')
+        return TenantQuery::table('invoices', $slug)
             ->where('id', $invoiceId)->update($items);
     }
 
     protected function createNewInvoice(array $payload, $slug = null)
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = $slug ?? Session::get('tenant.slug');
 
         // $number = ++$payload['number'];
         $number = $payload['number'];
 
         /*  while (
-              $db->table($slug.'_tblinvoices')
+              TenantQuery::table('invoices', $slug)
                   ->where('number', $number)
                   ->exists()
           ) {
@@ -669,11 +670,11 @@ trait InvoiceDbHelper
 
         $payload['formatted_number'] = $this->getInvoicePrefixDb($slug).str_pad($number, 6, '0', STR_PAD_LEFT);
 
-        $invoice = $db->table($slug.'_tblinvoices')
+        $invoice = TenantQuery::table('invoices', $slug)
             ->insertGetId($payload);
 
         if ($invoice) {
-            $db->table($slug.'_tbloptions')->where('name', 'next_invoice_number')->update(['value' => ++$number]);
+            TenantQuery::table('tenant_options', $slug)->where('name', 'next_invoice_number')->update(['value' => ++$number]);
         }
 
         return $invoice;
@@ -681,75 +682,75 @@ trait InvoiceDbHelper
 
     protected function getNextInvoiceNumber($slug = null)
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = $slug ?? Session::get('tenant.slug');
 
-        $nextNumber = $db->table($slug.'_tbloptions')->where('name', 'next_invoice_number')->select('value')->first()->value ?? 1;
+        $nextNumber = TenantQuery::table('tenant_options', $slug)->where('name', 'next_invoice_number')->select('value')->first()->value ?? 1;
 
         return $nextNumber;
     }
 
     protected function setNextInvoiceNumberDb($slug = null, $number = null)
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = $slug ?? Session::get('tenant.slug');
 
         if ($number == null) {
             return null;
         }
 
-        $db->table($slug.'_tbloptions')->where('name', 'next_invoice_number')->update(['value' => $number]);
+        TenantQuery::table('tenant_options', $slug)->where('name', 'next_invoice_number')->update(['value' => $number]);
 
         return $number;
     }
 
     protected function getInvoicePrefixDb($slug = null)
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = $slug ?? Session::get('tenant.slug');
 
-        return $db->table($slug.'_tbloptions')->where('name', 'invoice_prefix')->select('value')->first()->value ?? 'INV-';
+        return TenantQuery::table('tenant_options', $slug)->where('name', 'invoice_prefix')->select('value')->first()->value ?? 'INV-';
 
     }
 
     protected function setInvoicePrefixDb($slug = null, $prefix = null)
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = $slug ?? Session::get('tenant.slug');
 
         if ($prefix == null) {
             return null;
         }
 
-        $db->table($slug.'_tbloptions')->where('name', 'invoice_prefix')->update(['value' => $prefix]);
+        TenantQuery::table('tenant_options', $slug)->where('name', 'invoice_prefix')->update(['value' => $prefix]);
 
         return $prefix;
     }
 
     protected function initInvoiceNumber()
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = Session::get('tenant.slug');
 
     }
 
     protected function updateInvoice(int $invoiceId, array $items)
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = Session::get('tenant.slug');
 
-        return $db->table($slug.'_tblinvoices')
+        return TenantQuery::table('invoices', $slug)
             ->where('id', $invoiceId)->update($items);
     }
 
     protected function clearItems(int $invoiceId)
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = Session::get('tenant.slug');
         $success =
-         $db->table($slug.'_tblitemable')->where('rel_type', Itemables::INVOICE->value)->where('rel_id', $invoiceId)->delete() > 0;
+         TenantQuery::table('itemables', $slug)->where('rel_type', Itemables::INVOICE->value)->where('rel_id', $invoiceId)->delete() > 0;
         if ($success) {
-            $db->table($slug.'_tblitem_tax')->where('rel_type', Itemables::INVOICE->value)->where('rel_id', $invoiceId)->delete();
+            TenantQuery::table('item_taxes', $slug)->where('rel_type', Itemables::INVOICE->value)->where('rel_id', $invoiceId)->delete();
         }
 
         return $success;
@@ -758,28 +759,28 @@ trait InvoiceDbHelper
 
     protected function removeInvoice(int $invoiceId)
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = Session::get('tenant.slug');
 
         $this->clearItems($invoiceId);
 
-        return $db->table($slug.'_tblinvoices')->where('id', $invoiceId)->delete() > 0;
+        return TenantQuery::table('invoices', $slug)->where('id', $invoiceId)->delete() > 0;
     }
 
     protected function addIntervalToInvoice(int $invoiceId, $interval, $type, $slug = null)
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = $slug ?? Session::get('tenant.slug');
 
-        return $db->table($slug.'_tblinvoices')->where('id', $invoiceId)->update(['custom_recurring' => 1, 'recurring' => $interval, 'recurring_type' => $type]) > 0;
+        return TenantQuery::table('invoices', $slug)->where('id', $invoiceId)->update(['custom_recurring' => 1, 'recurring' => $interval, 'recurring_type' => $type]) > 0;
     }
 
     protected function clearIntervalToInvoice(int $invoiceId)
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = Session::get('tenant.slug');
 
-        return $db->table($slug.'_tblinvoices')->where('id', $invoiceId)->update([
+        return TenantQuery::table('invoices', $slug)->where('id', $invoiceId)->update([
             'custom_recurring' => 0,
             'recurring' => 0,
             'recurring_type' => null,
@@ -798,10 +799,10 @@ trait InvoiceDbHelper
 
     protected function totalVatRecurring($quarter, $year, $quarterly = true, $startDate = null, $endDate = null)
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = Session::get('tenant.slug');
 
-        $query = $db->table($slug.'_tblinvoices')
+        $query = TenantQuery::table('invoices', $slug)
             ->whereNotNull('is_recurring_from');
 
         if ($quarterly) {

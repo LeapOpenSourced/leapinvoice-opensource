@@ -15,17 +15,9 @@ return [
 
     'name' => env('APP_NAME', 'Laravel'),
 
-    // Legacy Perfex CRM backend (hosted product only; being replaced by local tables).
+    // Legacy CRM helpdesk API, only used by the optional support tickets.
     'perfex' => [
         'url' => env('PERFEX_URL'),
-        'api_key' => env('PERFEX_API_KEY'),
-        'client_id' => env('PERFEX_CLIENT_ID'),
-        'admin_api_key' => env('PERFEX_ADMIN_API_KEY'),
-        'db' => env('PERFEX_DB'),
-        'user' => env('PERFEX_USER'),
-        'host' => env('PERFEX_HOST'),
-        'password' => env('PERFEX_PASSWORD'),
-        'port' => env('PERFEX_PORT'),
         'token' => env('PERFEX_CRM_TOKEN'),
     ],
 
@@ -72,9 +64,9 @@ return [
         'new_url' => env('CURRENCY_NEW_API_URL'),
     ],
 
-    'deploy' => [
-        'url' => env('DEPLOY_API_URL'),
-    ],
+    // Support tickets need the legacy CRM helpdesk API (app.perfex.url / token).
+    'support_tickets' => (bool) env('SUPPORT_TICKETS_ENABLED', false),
+
 
     // Optional analytics; nothing is loaded when these are empty.
     'analytics' => [

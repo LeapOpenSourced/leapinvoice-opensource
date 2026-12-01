@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Auth;
 
-use App\Helpers\PerfexConnectionHelper;
+use App\Helpers\TenantConnectionHelper;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
 use Illuminate\Http\RedirectResponse;
@@ -12,7 +12,7 @@ use Illuminate\View\View;
 
 class AuthenticatedSessionController extends Controller
 {
-    use PerfexConnectionHelper;
+    use TenantConnectionHelper;
 
     /**
      * Display the login view.

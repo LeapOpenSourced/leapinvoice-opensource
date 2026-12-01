@@ -10,6 +10,7 @@ use PhpOffice\PhpSpreadsheet\Style\Border;
 use PhpOffice\PhpSpreadsheet\Style\Fill;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 use Session;
+use App\Support\TenantQuery;
 
 class ExpensesExport
 {
@@ -21,14 +22,14 @@ class ExpensesExport
     public function collection()
     {
         //
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = Session::get('tenant.slug');
 
-        return $db->table($slug.'_tblexpenses as c')
-            ->leftJoin($slug.'_tblexpenses_categories as co', 'co.id', '=', 'c.category')
-            ->leftJoin('tblcurrencies as cu', 'cu.id', '=', 'c.currency')
-            ->leftJoin($slug.'_tblclients as cl', 'cl.userid', '=', 'c.clientid')
-            ->leftJoin($slug.'_tblpayment_modes as pm', 'pm.id', '=', 'c.paymentmode')
+        return TenantQuery::table('expenses', $slug, 'c')
+            ->leftJoin('expense_categories as co', fn ($j) => $j->on('co.id', '=', 'c.category')->where('co.tenant_slug', '=', $slug))
+            ->leftJoin('currencies as cu', 'cu.id', '=', 'c.currency')
+            ->leftJoin('clients as cl', fn ($j) => $j->on('cl.userid', '=', 'c.clientid')->where('cl.tenant_slug', '=', $slug))
+            ->leftJoin('payment_modes as pm', fn ($j) => $j->on('pm.id', '=', 'c.paymentmode')->where('pm.tenant_slug', '=', $slug))
             ->select([
                 'c.expense_name',
                 'c.note',

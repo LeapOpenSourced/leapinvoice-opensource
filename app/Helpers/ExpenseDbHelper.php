@@ -10,6 +10,7 @@ use App\Services\EconomicService;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Session;
+use App\Support\TenantQuery;
 
 trait ExpenseDbHelper
 {
@@ -18,18 +19,18 @@ trait ExpenseDbHelper
 
     protected function getExpenseTaxes($perPage = 15, $noPage = false, $toArray = false)
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = Session::get('tenant.slug');
 
         if ($toArray) {
-            return $db->table($slug.'_tbltaxes')->pluck('id')->toArray();
+            return TenantQuery::table('taxes', $slug)->pluck('id')->toArray();
         }
 
         if ($noPage) {
-            return $db->table($slug.'_tbltaxes')->get();
+            return TenantQuery::table('taxes', $slug)->get();
         }
 
-        return $db->table($slug.'_tbltaxes')->paginate($perPage);
+        return TenantQuery::table('taxes', $slug)->paginate($perPage);
     }
 
     protected function getExpenseTax(int $taxId)
@@ -37,30 +38,30 @@ trait ExpenseDbHelper
         if (! $taxId) {
             return null;
         }
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = Session::get('tenant.slug');
 
-        return $db->table($slug.'_tbltaxes')->where('id', $taxId)->first();
+        return TenantQuery::table('taxes', $slug)->where('id', $taxId)->first();
     }
 
     private function getCurrencyExpense($currency)
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = Session::get('tenant.slug');
 
         if ($currency == 0) {
-            return $db->table('tblcurrencies')->first();
+            return $db->table('currencies')->first();
         }
 
-        return $db->table('tblcurrencies')->where('id', $currency)->first();
+        return $db->table('currencies')->where('id', $currency)->first();
     }
 
     protected function getAllExpenses()
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = Session::get('tenant.slug');
 
-        $expenses = $db->table($slug.'_tblexpenses as c')
+        $expenses = TenantQuery::table('expenses', $slug, 'c')
             ->paginate(10);
 
         return $expenses;
@@ -68,7 +69,7 @@ trait ExpenseDbHelper
 
     protected function retrieveExpenses(int $perPage = 15, ?int $currency = null, $search = '', $orderBy = 'c.dateadded', $orderDirection = 'desc', ?string $startDate = null, ?string $endDate = null)
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = Session::get('tenant.slug');
         $user = Auth::user();
         $userCurrency = $this->getCurrencyExpense($user->default_currency);
@@ -78,11 +79,11 @@ trait ExpenseDbHelper
         $targetCurrency = $currencyModel->name ?? $baseCurrency;
 
         // Fetch expenses
-        $paginator = $db->table($slug.'_tblexpenses as c')
-            ->leftJoin($slug.'_tblexpenses_categories as co', 'co.id', '=', 'c.category')
-            ->leftJoin('tblcurrencies as cu', 'cu.id', '=', 'c.currency')
-            ->leftJoin($slug.'_tblclients as cl', 'cl.userid', '=', 'c.clientid')
-            ->leftJoin($slug.'_tblpayment_modes as pm', 'pm.id', '=', 'c.paymentmode')
+        $paginator = TenantQuery::table('expenses', $slug, 'c')
+            ->leftJoin('expense_categories as co', fn ($j) => $j->on('co.id', '=', 'c.category')->where('co.tenant_slug', '=', $slug))
+            ->leftJoin('currencies as cu', 'cu.id', '=', 'c.currency')
+            ->leftJoin('clients as cl', fn ($j) => $j->on('cl.userid', '=', 'c.clientid')->where('cl.tenant_slug', '=', $slug))
+            ->leftJoin('payment_modes as pm', fn ($j) => $j->on('pm.id', '=', 'c.paymentmode')->where('pm.tenant_slug', '=', $slug))
             ->select([
                 'c.*',
                 'co.name as category_name',
@@ -95,9 +96,9 @@ trait ExpenseDbHelper
             ])
             ->where(function ($query) use ($search) {
                 if ($search) {
-                    $query->where('c.note', 'like', "%$search%")
-                        ->orWhere('c.expense_name', 'like', "%$search%")
-                        ->orWhere('cl.company', 'like', "%$search%");
+                    $query->whereLike('c.note', "%$search%")
+                        ->orWhereLike('c.expense_name', "%$search%")
+                        ->orWhereLike('cl.company', "%$search%");
                 }
             })
             ->when($startDate && $endDate, fn ($q) => $q->whereBetween('c.date', [$startDate, $endDate]))
@@ -151,7 +152,7 @@ trait ExpenseDbHelper
 
     protected function retrieveExpensesAI(int $limit = 10, ?int $currency = null, $search = '', $orderBy = 'c.dateadded', $orderDirection = 'desc', ?string $startDate = null, ?string $endDate = null, $slug = null)
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = $slug ?? Session::get('tenant.slug');
         $user = Auth::user();
         $userCurrency = $this->getCurrencyExpense($user->default_currency);
@@ -161,11 +162,11 @@ trait ExpenseDbHelper
         $targetCurrency = $currencyModel->name ?? $baseCurrency;
 
         // Fetch expenses
-        $paginator = $db->table($slug.'_tblexpenses as c')
-            ->leftJoin($slug.'_tblexpenses_categories as co', 'co.id', '=', 'c.category')
-            ->leftJoin('tblcurrencies as cu', 'cu.id', '=', 'c.currency')
-            ->leftJoin($slug.'_tblclients as cl', 'cl.userid', '=', 'c.clientid')
-            ->leftJoin($slug.'_tblpayment_modes as pm', 'pm.id', '=', 'c.paymentmode')
+        $paginator = TenantQuery::table('expenses', $slug, 'c')
+            ->leftJoin('expense_categories as co', fn ($j) => $j->on('co.id', '=', 'c.category')->where('co.tenant_slug', '=', $slug))
+            ->leftJoin('currencies as cu', 'cu.id', '=', 'c.currency')
+            ->leftJoin('clients as cl', fn ($j) => $j->on('cl.userid', '=', 'c.clientid')->where('cl.tenant_slug', '=', $slug))
+            ->leftJoin('payment_modes as pm', fn ($j) => $j->on('pm.id', '=', 'c.paymentmode')->where('pm.tenant_slug', '=', $slug))
             ->select([
                 'c.*',
                 'co.name as category_name',
@@ -178,9 +179,9 @@ trait ExpenseDbHelper
             ])
             ->where(function ($query) use ($search) {
                 if ($search) {
-                    $query->where('c.note', 'like', "%$search%")
-                        ->orWhere('c.expense_name', 'like', "%$search%")
-                        ->orWhere('cl.company', 'like', "%$search%");
+                    $query->whereLike('c.note', "%$search%")
+                        ->orWhereLike('c.expense_name', "%$search%")
+                        ->orWhereLike('cl.company', "%$search%");
                 }
             })
             ->when($startDate && $endDate, fn ($q) => $q->whereBetween('c.date', [$startDate, $endDate]))
@@ -247,7 +248,7 @@ trait ExpenseDbHelper
 
     protected function retrieveExpensesRate(?int $currency, BankStatementExpense $bankStatementExpense)
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = Session::get('tenant.slug');
         $user = Auth::user();
         $userCurrency = $this->getCurrencyExpense($user->default_currency);
@@ -257,11 +258,11 @@ trait ExpenseDbHelper
         $targetCurrency = $currencyModel->name ?? $baseCurrency;
 
         // Fetch expenses
-        $expenses = $db->table($slug.'_tblexpenses as c')
-            ->leftJoin($slug.'_tblexpenses_categories as co', 'co.id', '=', 'c.category')
-            ->leftJoin('tblcurrencies as cu', 'cu.id', '=', 'c.currency')
-            ->leftJoin($slug.'_tblclients as cl', 'cl.userid', '=', 'c.clientid')
-            ->leftJoin($slug.'_tblpayment_modes as pm', 'pm.id', '=', 'c.paymentmode')
+        $expenses = TenantQuery::table('expenses', $slug, 'c')
+            ->leftJoin('expense_categories as co', fn ($j) => $j->on('co.id', '=', 'c.category')->where('co.tenant_slug', '=', $slug))
+            ->leftJoin('currencies as cu', 'cu.id', '=', 'c.currency')
+            ->leftJoin('clients as cl', fn ($j) => $j->on('cl.userid', '=', 'c.clientid')->where('cl.tenant_slug', '=', $slug))
+            ->leftJoin('payment_modes as pm', fn ($j) => $j->on('pm.id', '=', 'c.paymentmode')->where('pm.tenant_slug', '=', $slug))
             ->select([
                 'c.*',
                 'co.name as category_name',
@@ -361,13 +362,13 @@ trait ExpenseDbHelper
 
     protected function retrieveExpense(int $expense)
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = Session::get('tenant.slug');
 
-        return $db->table($slug.'_tblexpenses as c')
-            ->leftJoin($slug.'_tblexpenses_categories as co', 'co.id', '=', 'c.category')
-            ->leftJoin('tblcurrencies as cu', 'cu.id', '=', 'c.currency')
-            ->leftJoin($slug.'_tblclients as cl', 'cl.userid', '=', 'c.clientid')
+        return TenantQuery::table('expenses', $slug, 'c')
+            ->leftJoin('expense_categories as co', fn ($j) => $j->on('co.id', '=', 'c.category')->where('co.tenant_slug', '=', $slug))
+            ->leftJoin('currencies as cu', 'cu.id', '=', 'c.currency')
+            ->leftJoin('clients as cl', fn ($j) => $j->on('cl.userid', '=', 'c.clientid')->where('cl.tenant_slug', '=', $slug))
 
             ->select([
                 'c.*',
@@ -384,27 +385,26 @@ trait ExpenseDbHelper
 
     protected function retrieveExpenseCategoriesCount()
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = Session::get('tenant.slug');
 
-        return $db->table($slug.'_tblexpenses_categories')->count('id');
+        return TenantQuery::table('expense_categories', $slug)->count('id');
     }
 
     protected function retrieveExpensesCategories($toArray = false, $perPage = 0)
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = Session::get('tenant.slug');
 
         if ($toArray) {
-            return $db
-                ->table($slug.'_tblexpenses_categories')
+            return TenantQuery::table('expense_categories', $slug)
                 ->limit(100)
                 ->pluck('id')
                 ->toArray();
         }
 
         if ($perPage > 0) {
-            $categories = $db->table($slug.'_tblexpenses_categories')->paginate($perPage);
+            $categories = TenantQuery::table('expense_categories', $slug)->paginate($perPage);
             $categoryIds = $categories->getCollection()->pluck('id')->all();
             $categoryRates = $this->getExpenseCategoryVatRates($categoryIds);
 
@@ -417,7 +417,7 @@ trait ExpenseDbHelper
             return $categories;
         }
 
-        $categories = $db->table($slug.'_tblexpenses_categories')->limit(100)->get();
+        $categories = TenantQuery::table('expense_categories', $slug)->limit(100)->get();
         $categoryIds = $categories->pluck('id')->all();
         $categoryRates = $this->getExpenseCategoryVatRates($categoryIds);
 
@@ -430,64 +430,64 @@ trait ExpenseDbHelper
 
     protected function createExpense(array $payload, ?string $temp_slug = null)
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = $temp_slug ?? Session::get('tenant.slug');
 
-        return $db->table($slug.'_tblexpenses')->insertGetId($payload);
+        return TenantQuery::table('expenses', $slug)->insertGetId($payload);
     }
 
     protected function createExpenseCategory(array $payload)
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = Session::get('tenant.slug');
 
-        return $db->table($slug.'_tblexpenses_categories')->insertGetId($payload);
+        return TenantQuery::table('expense_categories', $slug)->insertGetId($payload);
     }
 
     protected function expenseCategoryNameExists(string $name): bool
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = Session::get('tenant.slug');
 
-        return $db->table($slug.'_tblexpenses_categories')
+        return TenantQuery::table('expense_categories', $slug)
             ->where('name', $name)
             ->exists();
     }
 
     protected function updateExpense(int $expense, array $data)
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = Session::get('tenant.slug');
 
-        $db->table($slug.'_tblexpenses')
+        TenantQuery::table('expenses', $slug)
             ->where('id', $expense)
             ->update($data);
 
-        return $db->table($slug.'_tblexpenses')
+        return TenantQuery::table('expenses', $slug)
             ->where('id', $expense)
             ->first();
     }
 
     protected function updateExpenseCategory(int $expense, $category)
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = Session::get('tenant.slug');
 
-        $db->table($slug.'_tblexpenses')
+        TenantQuery::table('expenses', $slug)
             ->where('id', $expense)
             ->update(['category' => $category]);
 
-        return $db->table($slug.'_tblexpenses')
+        return TenantQuery::table('expenses', $slug)
             ->where('id', $expense)
             ->first();
     }
 
     protected function removeExpense(int $expense)
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = Session::get('tenant.slug');
 
-        return $db->table($slug.'_tblexpenses')
+        return TenantQuery::table('expenses', $slug)
             ->where('id', $expense)
             ->delete() > 0;
 
@@ -495,10 +495,10 @@ trait ExpenseDbHelper
 
     protected function removeExpensesOverride(int $project_id)
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = Session::get('tenant.slug');
 
-        return $db->table($slug.'_tblexpenses')
+        return TenantQuery::table('expenses', $slug)
             ->where('project_id', $project_id)
             ->delete() > 0;
 
@@ -506,43 +506,43 @@ trait ExpenseDbHelper
 
     protected function createPaymentMode(array $payload, $slug = null)
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = $slug ?? Session::get('tenant.slug');
-        $count = $db->table($slug.'_tblpayment_modes')->count();
+        $count = TenantQuery::table('payment_modes', $slug)->count();
 
         if ($count == 0) {
             $payload['selected_by_default'] = 1;
         }
 
         if ($payload['selected_by_default'] == 1) {
-            $db->table($slug.'_tblpayment_modes')->update(['selected_by_default' => 0]);
+            TenantQuery::table('payment_modes', $slug)->update(['selected_by_default' => 0]);
 
-            return $db->table($slug.'_tblpayment_modes')->insert($payload) > 0;
+            return TenantQuery::table('payment_modes', $slug)->insert($payload) > 0;
         }
 
-        return $db->table($slug.'_tblpayment_modes')->insert($payload) > 0;
+        return TenantQuery::table('payment_modes', $slug)->insert($payload) > 0;
     }
 
     protected function createPaymentModeOverride(array $payload)
     {
         // this is for Bank Statement only
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = Session::get('tenant.slug');
-        $bank_statement = $db->table($slug.'_tblpayment_modes')->whereLike('name', 'Bank Statement')->first();
+        $bank_statement = TenantQuery::table('payment_modes', $slug)->whereLike('name', 'Bank Statement')->first();
 
         if ($bank_statement) {
             return $bank_statement->id;
         }
 
-        return $db->table($slug.'_tblpayment_modes')->insertGetId($payload);
+        return TenantQuery::table('payment_modes', $slug)->insertGetId($payload);
     }
 
     protected function removeMode(int $mode)
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = Session::get('tenant.slug');
 
-        $count = $db->table($slug.'_tblexpenses')
+        $count = TenantQuery::table('expenses', $slug)
             ->where('paymentmode', $mode)
             ->count();
 
@@ -550,7 +550,7 @@ trait ExpenseDbHelper
             return 2;
         }
 
-        $result = $db->table($slug.'_tblpayment_modes')->where('id', $mode)->delete() > 0;
+        $result = TenantQuery::table('payment_modes', $slug)->where('id', $mode)->delete() > 0;
 
         return $result;
     }
@@ -564,7 +564,7 @@ trait ExpenseDbHelper
      */
     protected function syncExpenseCategoriesFromEconomic(EconomicService $service): int
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = Session::get('tenant.slug');
 
         // 1. Build VAT rate lookup
@@ -593,9 +593,9 @@ trait ExpenseDbHelper
 
         // 3. Delete local categories that have no expenses and no e-conomic mapping
         //    (or whose mapping is not in the current e-conomic list)
-        $allLocal = $db->table($slug.'_tblexpenses_categories')->get();
+        $allLocal = TenantQuery::table('expense_categories', $slug)->get();
         foreach ($allLocal as $cat) {
-            $hasExpenses = $db->table($slug.'_tblexpenses')->where('category', $cat->id)->exists();
+            $hasExpenses = TenantQuery::table('expenses', $slug)->where('category', $cat->id)->exists();
             if ($hasExpenses) {
                 continue;
             }
@@ -603,7 +603,7 @@ trait ExpenseDbHelper
             // Delete if unmapped (local-only) or if mapped to an account no longer in e-conomic
             if ($mappedAccount === null || ! in_array($mappedAccount, $ecoAccountNumbers)) {
                 $this->deleteExpenseCategoryVatRate($cat->id);
-                $db->table($slug.'_tblexpenses_categories')->where('id', $cat->id)->delete();
+                TenantQuery::table('expense_categories', $slug)->where('id', $cat->id)->delete();
             }
         }
 
@@ -625,7 +625,7 @@ trait ExpenseDbHelper
 
             if ($existing) {
                 // Update name in Perfex table
-                $db->table($slug.'_tblexpenses_categories')
+                TenantQuery::table('expense_categories', $slug)
                     ->where('id', $existing->category_id)
                     ->update(['name' => $name]);
                 if ($vatRate > 0) {
@@ -633,7 +633,7 @@ trait ExpenseDbHelper
                 }
             } else {
                 // Create new
-                $id = $db->table($slug.'_tblexpenses_categories')->insertGetId([
+                $id = TenantQuery::table('expense_categories', $slug)->insertGetId([
                     'name' => $name,
                     'description' => 'Account #'.$accountNumber,
                 ]);
@@ -652,10 +652,10 @@ trait ExpenseDbHelper
 
     protected function removeCategory(int $category)
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = Session::get('tenant.slug');
 
-        $count = $db->table($slug.'_tblexpenses')
+        $count = TenantQuery::table('expenses', $slug)
             ->where('category', $category)
             ->count();
 
@@ -663,17 +663,17 @@ trait ExpenseDbHelper
             return 2;
         }
 
-        $result = $db->table($slug.'_tblexpenses_categories')->where('id', $category)->delete() > 0;
+        $result = TenantQuery::table('expense_categories', $slug)->where('id', $category)->delete() > 0;
 
         return $result;
     }
 
     protected function updateCategory(int $category, array $payload)
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = Session::get('tenant.slug');
 
-        return $db->table($slug.'_tblexpenses_categories')
+        return TenantQuery::table('expense_categories', $slug)
             ->where('id', $category)
             ->update($payload) > 0;
 
@@ -681,24 +681,24 @@ trait ExpenseDbHelper
 
     protected function updatePaymentMode(int $mode, array $payload)
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = Session::get('tenant.slug');
 
         if ($payload['selected_by_default'] == 1) {
-            $db->table($slug.'_tblpayment_modes')->update(['selected_by_default' => 0]);
+            TenantQuery::table('payment_modes', $slug)->update(['selected_by_default' => 0]);
 
-            return $db->table($slug.'_tblpayment_modes')->where('id', $mode)->update($payload) > 0;
+            return TenantQuery::table('payment_modes', $slug)->where('id', $mode)->update($payload) > 0;
         }
 
-        return $db->table($slug.'_tblpayment_modes')->where('id', $mode)->update($payload) > 0;
+        return TenantQuery::table('payment_modes', $slug)->where('id', $mode)->update($payload) > 0;
     }
 
     protected function getExpenseCategory(int $category)
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = Session::get('tenant.slug');
 
-        $categoryData = $db->table($slug.'_tblexpenses_categories')
+        $categoryData = TenantQuery::table('expense_categories', $slug)
             ->where('id', $category)
             ->first();
 
@@ -739,10 +739,10 @@ trait ExpenseDbHelper
 
     protected function getExpenseCategoryByName(string $name)
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = Session::get('tenant.slug');
 
-        return $db->table($slug.'_tblexpenses_categories')->where('name', $name)->first();
+        return TenantQuery::table('expense_categories', $slug)->where('name', $name)->first();
     }
 
     protected function upsertExpenseCategoryEconomicAccount(int $categoryId, ?int $accountNumber): void
@@ -800,7 +800,7 @@ trait ExpenseDbHelper
 
     protected function getTotalVatReclaimable(int $currency, ?string $startDate = null, ?string $endDate = null): string
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = Session::get('tenant.slug');
         $user = Auth::user();
         $userCurrency = $this->getCurrencyExpense($user->default_currency);
@@ -809,8 +809,8 @@ trait ExpenseDbHelper
         $currencyModel = $this->getCurrencyExpense($currency);
         $targetCurrency = $currencyModel->name ?? $baseCurrency;
 
-        $expenses = $db->table($slug.'_tblexpenses as e')
-            ->leftJoin('tblcurrencies as cu', 'cu.id', '=', 'e.currency')
+        $expenses = TenantQuery::table('expenses', $slug, 'e')
+            ->leftJoin('currencies as cu', 'cu.id', '=', 'e.currency')
             ->select([
                 'e.amount',
                 'e.category',
@@ -858,7 +858,7 @@ trait ExpenseDbHelper
     protected function getTotalVatPaidForPeriod(int $year, int $quarter, int $currency,
         $startDateSelect = null, $endDateSelect = null): float
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = Session::get('tenant.slug');
         $user = Auth::user();
         $userCurrency = $this->getCurrencyExpense($user->default_currency);
@@ -870,8 +870,8 @@ trait ExpenseDbHelper
         $startDate = $startDateSelect ?? Carbon::create($year, $startMonth, 1)->startOfDay()->toDateString();
         $endDate = $endDateSelect ?? Carbon::create($year, $startMonth, 1)->addMonths(3)->subDay()->endOfDay()->toDateString();
 
-        $expenses = $db->table($slug.'_tblexpenses as e')
-            ->leftJoin('tblcurrencies as cu', 'cu.id', '=', 'e.currency')
+        $expenses = TenantQuery::table('expenses', $slug, 'e')
+            ->leftJoin('currencies as cu', 'cu.id', '=', 'e.currency')
             ->select([
                 'e.amount',
                 'e.category',
@@ -920,7 +920,7 @@ trait ExpenseDbHelper
     protected function getTotalVatPaidForPeriodBreakdown(int $year, int $quarter, int $currency,
         $startDateSelect = null, $endDateSelect = null)
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = Session::get('tenant.slug');
         $user = Auth::user();
         $userCurrency = $this->getCurrencyExpense($user->default_currency);
@@ -932,8 +932,8 @@ trait ExpenseDbHelper
         $startDate = $startDateSelect ?? Carbon::create($year, $startMonth, 1)->startOfDay()->toDateString();
         $endDate = $endDateSelect ?? Carbon::create($year, $startMonth, 1)->addMonths(3)->subDay()->endOfDay()->toDateString();
 
-        $expenses = $db->table($slug.'_tblexpenses as e')
-            ->leftJoin('tblcurrencies as cu', 'cu.id', '=', 'e.currency')
+        $expenses = TenantQuery::table('expenses', $slug, 'e')
+            ->leftJoin('currencies as cu', 'cu.id', '=', 'e.currency')
             ->select([
                 'e.amount',
                 'e.category',

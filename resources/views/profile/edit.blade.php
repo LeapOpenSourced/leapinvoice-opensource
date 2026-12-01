@@ -60,7 +60,7 @@
         <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
 
             {{-- NAV banner (Hungary) --}}
-            @if (auth()->user()->country === 100 && !auth()->user()->nav)
+            @if (auth()->user()->isHungary() && !auth()->user()->nav)
                 <div class="mb-6 rounded-2xl border border-amber-200 bg-amber-50 p-5 flex gap-4">
                     <div
                         class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-600">
@@ -191,7 +191,7 @@
                         </button>
 
                         @if (!auth()->user()->is_partner)
-                            @if (auth()->user()->country === 100)
+                            @if (auth()->user()->isHungary())
                                 <button @click="active = 'nav'"
                                     :class="active === 'nav' ? 'bg-slate-100 text-slate-900 font-semibold' :
                                         'text-slate-600 hover:bg-slate-50 hover:text-slate-800'"
@@ -462,7 +462,7 @@
                     </div>
 
                     {{-- NAV (Hungary only) --}}
-                    @if (!auth()->user()->is_partner && auth()->user()->country === 100)
+                    @if (!auth()->user()->is_partner && auth()->user()->isHungary())
                         <div x-show="active === 'nav'" x-cloak>
                             <div class="mb-6">
                                 <h2 class="text-lg font-semibold text-slate-900">{{ __('profile.nav_banner_title') }}

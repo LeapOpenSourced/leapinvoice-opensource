@@ -2,103 +2,65 @@
 
 namespace App\Helpers;
 
+use Illuminate\Database\ConnectionInterface;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Session;
+use App\Support\TenantQuery;
 
 trait DbHelper
 {
     //
 
-    protected function connectToPerfexDatabase()
+    /**
+     * Tenant data lives in the application's default database connection
+     * (DB_CONNECTION); rows are scoped by tenant_slug.
+     */
+    protected function tenantDb(): ConnectionInterface
     {
-        $dsn = Session::get('tenant.dsn', null);
-        if (str_starts_with($dsn, 'mysql://') || str_starts_with($dsn, 'mysqli://')) {
-            $parts = parse_url($dsn);
-            $dbDriver = $parts['scheme'];
-            $username = $parts['user'] ?? 'root';
-            $password = $parts['pass'] ?? '';
-            $host = $parts['host'] ?? '127.0.0.1';
-            $port = $parts['port'] ?? 3306;
-            $dbname = ltrim($parts['path'], '/');
-        } elseif (str_starts_with($dsn, 'mysqli:') || str_starts_with($dsn, 'mysql:')) {
-            $dbDriver = explode(':', $dsn)[0];
-            $params = explode(';', substr($dsn, strlen($dbDriver) + 1));
-            $host = '127.0.0.1';
-            $dbname = '';
-            $username = 'root';
-            $password = '';
-            foreach ($params as $param) {
-                [$key, $value] = explode('=', $param);
-                if ($key === 'host') {
-                    $host = $value;
-                }
-                if ($key === 'dbname') {
-                    $dbname = $value;
-                }
-            }
-        }
-
-        $connectionName = 'tenant_'.md5($dsn);
-        // Add connection to Laravel at runtime
-        config([
-            "database.connections.$connectionName" => [
-                'driver' => 'mysql',
-                'host' => config('app.perfex.host') ?? $host,
-                'port' => config('app.perfex.port') ?? 3306,
-                'database' => config('app.perfex.db') ?? $dbname,
-                'username' => config('app.perfex.user') ?? $username,
-                'password' => config('app.perfex.password') ?? $password,
-                'charset' => 'utf8',
-                'collation' => 'utf8_unicode_ci',
-                'prefix' => '',
-                'strict' => false,
-            ],
-        ]);
-
-        return DB::connection($connectionName);
+        return DB::connection();
     }
 
     protected function getPaymentModes($toArray = false, $perPage = 0)
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = Session::get('tenant.slug');
         if ($toArray) {
-            return $db->table($slug.'_tblpayment_modes')->get()->toArray();
+            return TenantQuery::table('payment_modes', $slug)->get()->toArray();
         }
 
         if ($perPage > 0) {
-            return $db->table($slug.'_tblpayment_modes')->paginate($perPage);
+            return TenantQuery::table('payment_modes', $slug)->paginate($perPage);
         }
 
-        return $db->table($slug.'_tblpayment_modes')->get();
+        return TenantQuery::table('payment_modes', $slug)->get();
     }
 
     protected function getPaymentMode($mode, $temp_slug = null)
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = Session::get('tenant.slug');
 
         if ($temp_slug) {
             $slug = $temp_slug;
         }
 
-        return $db->table($slug.'_tblpayment_modes')
+        return TenantQuery::table('payment_modes', $slug)
             ->where('id', $mode)
             ->first();
     }
 
     protected function getPaymentModeName($mode, $temp_slug = null)
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
 
         $slug = $temp_slug;
 
-        $query = $db->table($slug.'_tblpayment_modes');
+        $query = TenantQuery::table('payment_modes', $slug);
 
         return $query
             ->where(function ($q) use ($mode) {
-                $q->where('name', 'LIKE', '%'.$mode.'%')
-                    ->orWhere('description', 'LIKE', '%'.$mode.'%');
+                $q->whereLike('name', '%'.$mode.'%')
+                    ->orWhereLike('description', '%'.$mode.'%');
             })
             ->first();
     }

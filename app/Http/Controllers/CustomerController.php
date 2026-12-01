@@ -2,8 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\Countries;
 use App\Helpers\CustomerDbHelper;
-use App\Helpers\PerfexConnectionHelper;
+use App\Helpers\TenantConnectionHelper;
 use App\Models\AnalyticsPageview;
 use App\Models\CompanyDetail;
 use App\Models\Customer;
@@ -18,7 +19,7 @@ use Illuminate\Support\Facades\Session;
 class CustomerController extends Controller
 {
     use CustomerDbHelper;
-    use PerfexConnectionHelper;
+    use TenantConnectionHelper;
 
     // -------------------------------------------------------------------------
     // Customer list
@@ -143,7 +144,7 @@ class CustomerController extends Controller
             'city' => $validated['city'],
             'zip' => $validated['zip'],
             'datecreated' => now(),
-            'country' => $validated['country'] ?? null,
+            'country' => Countries::resolveId($validated['country'] ?? null),
         ];
 
         $perfexData = array_filter($perfexData, fn ($v) => $v !== null);
@@ -303,7 +304,7 @@ class CustomerController extends Controller
             'address' => $validated['address'],
             'city' => $validated['city'],
             'zip' => $validated['zip'],
-            'country' => $validated['country'] ?? null,
+            'country' => Countries::resolveId($validated['country'] ?? null),
         ];
 
         $perfexData = array_filter($perfexData, fn ($v) => $v !== null);
@@ -409,30 +410,6 @@ class CustomerController extends Controller
         return view('customers.db-pending')->with('info', __('http_messages.db_preparing'));
     }
 
-    public function syncMissingCrmIds($locale)
-    {
-        $crmConfig = $this->crmConfig();
-        if ($crmConfig['missing']) {
-            return back()->withErrors(['crm' => 'CRM integration is not configured.']);
-        }
-
-        $customers = Customer::whereNull('crm_customer_id')->get();
-        $updated = 0;
-
-        foreach ($customers as $customer) {
-            $crmId = $this->findCrmCustomerId($crmConfig, $customer->company_name);
-            if ($crmId) {
-                $customer->crm_customer_id = $crmId;
-                $customer->save();
-                $updated++;
-            }
-        }
-
-        return redirect()
-            ->route('customers.index', ['locale' => app()->getLocale()])
-            ->with('status', "Synced {$updated} customer(s) from CRM.");
-    }
-
     // -------------------------------------------------------------------------
     // E-conomic helpers
     // -------------------------------------------------------------------------
@@ -471,174 +448,5 @@ class CustomerController extends Controller
         }
 
         return $defaults;
-    }
-
-    // -------------------------------------------------------------------------
-    // Legacy CRM helpers (kept for non-e-conomic users)
-    // -------------------------------------------------------------------------
-
-    private function crmConfig(): array
-    {
-        $baseUrl = trim((string) config('services.perfex_crm.base_url'));
-        $token = trim((string) config('services.perfex_crm.token'));
-
-        return [
-            'base_url' => rtrim($baseUrl, '/'),
-            'token' => $token,
-            'missing' => $baseUrl === '' || $token === '',
-        ];
-    }
-
-    private function createCrmCustomer(array $crmConfig, array $validated): array
-    {
-        $response = Http::withHeaders([
-            'authtoken' => $crmConfig['token'],
-        ])->post($crmConfig['base_url'].'/api/customers', $this->crmPayload($validated));
-
-        return $this->crmResponseWithId($crmConfig, $response, $validated['company_name']);
-    }
-
-    private function updateCrmCustomer(array $crmConfig, string $crmCustomerId, array $validated): array
-    {
-        $response = Http::withHeaders([
-            'authtoken' => $crmConfig['token'],
-        ])->put($crmConfig['base_url'].'/api/customers/'.$crmCustomerId, $this->crmPayload($validated));
-
-        return $this->crmResponseWithId($crmConfig, $response);
-    }
-
-    private function crmPayload(array $validated): array
-    {
-        $currencyId = $this->crmCurrencyId($validated['default_currency'] ?? '');
-
-        return [
-            'company' => $validated['company_name'],
-            'vat' => $validated['vat_number'] ?? '',
-            'default_currency' => $currencyId ?? '',
-            'address' => $validated['address'],
-            'city' => $validated['city'],
-            'zip' => $validated['zip'],
-            'country' => $validated['country'],
-        ];
-    }
-
-    private function crmCurrencyId(string $currencyCode): ?int
-    {
-        $currencies = config('customers.currencies', []);
-
-        return $currencies[$currencyCode] ?? null;
-    }
-
-    private function crmResponseWithId(array $crmConfig, $response, ?string $companyName = null): array
-    {
-        if (! $response->ok()) {
-            return ['ok' => false, 'message' => 'CRM request failed.', 'crm_id' => null];
-        }
-
-        $json = $response->json();
-        $status = (bool) data_get($json, 'status', false);
-        if (! $status) {
-            return ['ok' => false, 'message' => (string) data_get($json, 'message', 'CRM request failed.'), 'crm_id' => null];
-        }
-
-        $crmId = $this->extractCrmId($json);
-        if ($crmId === null && $companyName) {
-            $crmId = $this->findCrmCustomerId($crmConfig, $companyName);
-        }
-
-        return ['ok' => true, 'message' => (string) data_get($json, 'message', 'CRM request succeeded.'), 'crm_id' => $crmId];
-    }
-
-    private function extractCrmId(array $json): ?string
-    {
-        $id = data_get($json, 'id')
-            ?? data_get($json, 'customerid')
-            ?? data_get($json, 'userid')
-            ?? data_get($json, 'customer.id')
-            ?? data_get($json, 'customer.0.id');
-
-        return $id !== null ? (string) $id : null;
-    }
-
-    private function findCrmCustomerId(array $crmConfig, string $companyName): ?string
-    {
-        $crmId = $this->searchCrmCustomerId($crmConfig, $companyName);
-        if ($crmId) {
-            return $crmId;
-        }
-
-        return $this->listCrmCustomerId($crmConfig, $companyName);
-    }
-
-    private function searchCrmCustomerId(array $crmConfig, string $companyName): ?string
-    {
-        $response = Http::withHeaders([
-            'authtoken' => $crmConfig['token'],
-        ])->get($crmConfig['base_url'].'/api/customers/search/'.rawurlencode($companyName));
-
-        if (! $response->ok()) {
-            return null;
-        }
-
-        return $this->extractCrmIdFromSearch($response->json(), $companyName);
-    }
-
-    private function listCrmCustomerId(array $crmConfig, string $companyName): ?string
-    {
-        $response = Http::withHeaders([
-            'authtoken' => $crmConfig['token'],
-        ])->get($crmConfig['base_url'].'/api/customers');
-
-        if (! $response->ok()) {
-            return null;
-        }
-
-        return $this->extractCrmIdFromSearch($response->json(), $companyName);
-    }
-
-    private function extractCrmIdFromSearch($json, string $companyName): ?string
-    {
-        if (! is_array($json)) {
-            return null;
-        }
-
-        $candidates = [];
-        if (array_is_list($json)) {
-            $candidates = $json;
-        } elseif (is_array(data_get($json, 'data'))) {
-            $candidates = data_get($json, 'data');
-        } elseif (is_array(data_get($json, 'customers'))) {
-            $candidates = data_get($json, 'customers');
-        } elseif (is_array(data_get($json, 'customer'))) {
-            $customerData = data_get($json, 'customer');
-            $candidates = array_is_list($customerData) ? $customerData : [$customerData];
-        } else {
-            return $this->extractCrmId($json);
-        }
-
-        $target = $this->normalizeCompanyName($companyName);
-
-        foreach ($candidates as $candidate) {
-            if (! is_array($candidate)) {
-                continue;
-            }
-            $name = (string) (data_get($candidate, 'company') ?? data_get($candidate, 'name') ?? '');
-            if ($this->normalizeCompanyName($name) !== $target) {
-                continue;
-            }
-            $id = data_get($candidate, 'userid') ?? data_get($candidate, 'id');
-            if ($id !== null) {
-                return (string) $id;
-            }
-        }
-
-        return null;
-    }
-
-    private function normalizeCompanyName(string $name): string
-    {
-        $normalized = preg_replace('/\s+/', ' ', trim($name));
-
-        return strtolower($normalized ?? '');
     }
 }

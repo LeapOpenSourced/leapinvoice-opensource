@@ -8,6 +8,7 @@ use App\Models\CurrencyRate;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\Session;
+use App\Support\TenantQuery;
 
 trait CreditNoteDbHelper
 {
@@ -16,30 +17,30 @@ trait CreditNoteDbHelper
 
     protected function getCurrencyCredit($currency)
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = Session::get('tenant.slug');
 
         if ($currency == 0) {
-            return $db->table('tblcurrencies')->first();
+            return $db->table('currencies')->first();
         }
 
-        return $db->table('tblcurrencies')->where('id', $currency)->first();
+        return $db->table('currencies')->where('id', $currency)->first();
     }
 
     protected function createNewCreditNote(array $payload)
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = Session::get('tenant.slug');
 
-        return $db->table($slug.'_tblcreditnotes')
+        return TenantQuery::table('credit_notes', $slug)
             ->insertGetId($payload);
     }
 
     protected function getNextCreditNumber()
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = Session::get('tenant.slug');
-        $largest = $db->table($slug.'_tblcreditnotes')->select('number')->orderBy('number', 'desc')->first();
+        $largest = TenantQuery::table('credit_notes', $slug)->select('number')->orderBy('number', 'desc')->first();
         $index = 1;
         if ($largest) {
             $index = ++$largest->number;
@@ -50,7 +51,7 @@ trait CreditNoteDbHelper
 
     protected function insertItemToCredit(int $invoiceId, array $items)
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = Session::get('tenant.slug');
         $success = false;
         if (empty($items)) {
@@ -58,7 +59,7 @@ trait CreditNoteDbHelper
         }
 
         foreach ($items as $item) {
-            $id = $db->table($slug.'_tblitemable')->insertGetId([
+            $id = TenantQuery::table('itemables', $slug)->insertGetId([
                 'rel_id' => $invoiceId,
                 'rel_type' => Itemables::CREDIT_NOTE->value,
                 'description' => $item['description'],
@@ -70,7 +71,7 @@ trait CreditNoteDbHelper
             ]);
 
             if ($item['tax'] != null) {
-                $db->table($slug.'_tblitem_tax')->insert([
+                TenantQuery::table('item_taxes', $slug)->insert([
                     'rel_id' => $invoiceId,
                     'itemid' => $id,
                     'rel_type' => Itemables::CREDIT_NOTE->value,
@@ -88,14 +89,14 @@ trait CreditNoteDbHelper
 
     protected function insertItemToCreditGetId(int $invoiceId, array $item)
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = Session::get('tenant.slug');
         $success = false;
         if (empty($item)) {
             return $success;
         }
 
-        $id = $db->table($slug.'_tblitemable')->insertGetId([
+        $id = TenantQuery::table('itemables', $slug)->insertGetId([
             'rel_id' => $invoiceId,
             'rel_type' => Itemables::CREDIT_NOTE->value,
             'description' => $item['description'],
@@ -111,14 +112,14 @@ trait CreditNoteDbHelper
 
     protected function insertToTax(int $invoiceId, $itemId, array $item)
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = Session::get('tenant.slug');
         $success = false;
         if (empty($items)) {
             return $success;
         }
 
-        $db->table($slug.'_tblitem_tax')->insert([
+        TenantQuery::table('item_taxes', $slug)->insert([
             'rel_id' => $invoiceId,
             'itemid' => $itemId,
             'rel_type' => Itemables::CREDIT_NOTE->value,
@@ -131,40 +132,40 @@ trait CreditNoteDbHelper
 
     protected function modifySubTotalNotes(int $invoiceId, array $items)
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = Session::get('tenant.slug');
 
-        return $db->table($slug.'_tblcreditnotes')
+        return TenantQuery::table('credit_notes', $slug)
             ->where('id', $invoiceId)->update($items);
     }
 
     protected function retrieveCreditNoteFromPerfex(int $invoiceId, $temp_slug = null)
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = Session::get('tenant.slug');
 
         if ($temp_slug) {
             $slug = $temp_slug;
         }
 
-        return $db->table($slug.'_tblcreditnotes as c')
-            ->join($slug.'_tblclients as co', 'co.userid', '=', 'c.clientid')
-            ->leftJoin('tblcurrencies as cu', 'cu.id', '=', 'c.currency')
+        return TenantQuery::table('credit_notes', $slug, 'c')
+            ->join('clients as co', fn ($j) => $j->on('co.userid', '=', 'c.clientid')->where('co.tenant_slug', '=', $slug))
+            ->leftJoin('currencies as cu', 'cu.id', '=', 'c.currency')
             ->select([
                 'c.*',
 
                 // Refund sum
                 $db->raw("(
             SELECT COALESCE(SUM(amount),0)
-            FROM {$slug}_tblcreditnote_refunds
-            WHERE credit_note_id = c.id
+            FROM credit_note_refunds
+            WHERE credit_note_id = c.id AND tenant_slug = c.tenant_slug
         ) as refunded_amount"),
 
                 // Applied credit sum
                 $db->raw("(
             SELECT COALESCE(SUM(amount),0)
-            FROM {$slug}_tblcredits
-            WHERE credit_id = c.id
+            FROM applied_credits
+            WHERE credit_id = c.id AND tenant_slug = c.tenant_slug
         ) as credited_amount"),
 
                 'co.company as client_name',
@@ -195,7 +196,7 @@ trait CreditNoteDbHelper
 
     protected function retrieveCreditNotesFromPerfex(int $perPage = 15, ?int $currency = null, $orderBy = 'c.datecreated', $orderDirection = 'desc')
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = Session::get('tenant.slug');
 
         $user = Auth::user();
@@ -206,25 +207,25 @@ trait CreditNoteDbHelper
         $currencyModel = $this->getCurrencyCredit($currency);
         $targetCurrency = $currencyModel->name ?? $baseCurrency;
 
-        $paginator = $db->table($slug.'_tblcreditnotes as c')
-            ->join($slug.'_tblclients as co', 'co.userid', '=', 'c.clientid')
-            ->leftJoin('tblcurrencies as cu', 'cu.id', '=', 'c.currency')
-            ->leftJoin($slug.'_tblinvoicepaymentrecords as pr', 'pr.invoiceid', '=', 'c.id')
+        $paginator = TenantQuery::table('credit_notes', $slug, 'c')
+            ->join('clients as co', fn ($j) => $j->on('co.userid', '=', 'c.clientid')->where('co.tenant_slug', '=', $slug))
+            ->leftJoin('currencies as cu', 'cu.id', '=', 'c.currency')
+            ->leftJoin('invoice_payment_records as pr', fn ($j) => $j->on('pr.invoiceid', '=', 'c.id')->where('pr.tenant_slug', '=', $slug))
             ->select([
                 'c.*',
 
                 // Refund sum
                 $db->raw("(
             SELECT COALESCE(SUM(amount),0)
-            FROM {$slug}_tblcreditnote_refunds
-            WHERE credit_note_id = c.id
+            FROM credit_note_refunds
+            WHERE credit_note_id = c.id AND tenant_slug = c.tenant_slug
         ) as refunded_amount"),
 
                 // Applied credit sum
                 $db->raw("(
             SELECT COALESCE(SUM(amount),0)
-            FROM {$slug}_tblcredits
-            WHERE credit_id = c.id
+            FROM applied_credits
+            WHERE credit_id = c.id AND tenant_slug = c.tenant_slug
         ) as credited_amount"),
                 $db->raw('COALESCE(SUM(pr.amount), 0) as paid_balance'),
                 'co.company as client_name',
@@ -248,18 +249,18 @@ trait CreditNoteDbHelper
         "),   $db->raw("(
     (
         SELECT COALESCE(SUM(amount),0)
-        FROM {$slug}_tblcreditnote_refunds
-        WHERE credit_note_id = c.id
+        FROM credit_note_refunds
+        WHERE credit_note_id = c.id AND tenant_slug = c.tenant_slug
     )
     +
     (
         SELECT COALESCE(SUM(amount),0)
-        FROM {$slug}_tblcredits
-        WHERE credit_id = c.id
+        FROM applied_credits
+        WHERE credit_id = c.id AND tenant_slug = c.tenant_slug
     )
 ) as remaining_balance"),
             ])
-            ->groupBy('c.id')
+            ->groupBy('c.id', 'co.company', 'cu.name', 'cu.symbol')
             ->orderBy($orderBy, $orderDirection)
             ->paginate($perPage);
 
@@ -297,7 +298,7 @@ trait CreditNoteDbHelper
 
     protected function getCreditNoteItems(int $credit_note, bool $isArray = false, $temp_slug = null)
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = Session::get('tenant.slug');
 
         if ($temp_slug) {
@@ -305,8 +306,8 @@ trait CreditNoteDbHelper
         }
 
         if ($isArray) {
-            return $db->table($slug.'_tblitemable as ti')
-                ->leftJoin($slug.'_tblitem_tax as tb', 'tb.itemid', '=', 'ti.id')
+            return TenantQuery::table('itemables', $slug, 'ti')
+                ->leftJoin('item_taxes as tb', fn ($j) => $j->on('tb.itemid', '=', 'ti.id')->where('tb.tenant_slug', '=', $slug))
                 ->where('ti.rel_id', $credit_note)
                 ->where('ti.rel_type', Itemables::CREDIT_NOTE->value)
                 ->orderBy('ti.item_order', 'desc')
@@ -315,8 +316,8 @@ trait CreditNoteDbHelper
 
         }
 
-        $items = $db->table($slug.'_tblitemable as ti')
-            ->leftJoin($slug.'_tblitem_tax as tb', 'tb.itemid', '=', 'ti.id')
+        $items = TenantQuery::table('itemables', $slug, 'ti')
+            ->leftJoin('item_taxes as tb', fn ($j) => $j->on('tb.itemid', '=', 'ti.id')->where('tb.tenant_slug', '=', $slug))
             ->where('ti.rel_id', $credit_note)
             ->where('ti.rel_type', Itemables::CREDIT_NOTE->value)
             ->select([
@@ -332,10 +333,10 @@ trait CreditNoteDbHelper
 
     protected function getStatusCreditNote(int $creditId)
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = Session::get('tenant.slug');
 
-        return $db->table($slug.'_tblcreditnotes as c')
+        return TenantQuery::table('credit_notes', $slug, 'c')
             ->select([
                 'c.status',
             ])
@@ -351,10 +352,10 @@ trait CreditNoteDbHelper
          *            2 = CLOSED
          *            3 = VOID
          */
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = Session::get('tenant.slug');
 
-        return $db->table($slug.'_tblcreditnotes')
+        return TenantQuery::table('credit_notes', $slug)
             ->where('id', $creditId)
             ->update(['status' => $status]);
     }
@@ -362,14 +363,14 @@ trait CreditNoteDbHelper
     protected function setStatusInvoice(int $invoiceId)
     {
 
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = Session::get('tenant.slug');
 
         $status = InvoiceStatus::PARTIALLY_PAID;
 
-        $invoice = $db->table($slug.'_tblinvoices as c')
-            ->leftJoin($slug.'_tblinvoicepaymentrecords as pr', 'pr.invoiceid', '=', 'c.id')
-            ->leftJoin($slug.'_tblcredits as cr', 'cr.invoice_id', '=', 'c.id')
+        $invoice = TenantQuery::table('invoices', $slug, 'c')
+            ->leftJoin('invoice_payment_records as pr', fn ($j) => $j->on('pr.invoiceid', '=', 'c.id')->where('pr.tenant_slug', '=', $slug))
+            ->leftJoin('applied_credits as cr', fn ($j) => $j->on('cr.invoice_id', '=', 'c.id')->where('cr.tenant_slug', '=', $slug))
             ->select([
                 'c.*',
                 $db->raw('COALESCE(SUM(pr.amount), 0) as payment_records'),
@@ -385,18 +386,18 @@ trait CreditNoteDbHelper
             $status = InvoiceStatus::PAID;
         }
 
-        return $db->table($slug.'_tblinvoices')
+        return TenantQuery::table('invoices', $slug)
             ->where('id', $invoiceId)
             ->update(['status' => $status->value]);
     }
 
     protected function getUnpaidInvoiceCredit(int $customerId)
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = Session::get('tenant.slug');
-        $invoices = $db->table($slug.'_tblinvoices as c')
-            ->leftJoin($slug.'_tblinvoicepaymentrecords as pr', 'pr.invoiceid', '=', 'c.id')
-            ->leftJoin($slug.'_tblcredits as cr', 'cr.invoice_id', '=', 'c.id')
+        $invoices = TenantQuery::table('invoices', $slug, 'c')
+            ->leftJoin('invoice_payment_records as pr', fn ($j) => $j->on('pr.invoiceid', '=', 'c.id')->where('pr.tenant_slug', '=', $slug))
+            ->leftJoin('applied_credits as cr', fn ($j) => $j->on('cr.invoice_id', '=', 'c.id')->where('cr.tenant_slug', '=', $slug))
             ->select(['c.*',  $db->raw('COALESCE(SUM(pr.amount), 0) as payment_records'),
                 $db->raw('COALESCE(SUM(cr.amount), 0) as credit_records'),        $db->raw("
             CASE c.status
@@ -428,11 +429,11 @@ trait CreditNoteDbHelper
 
     protected function getTargetInvoice(int $invoiceId)
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = Session::get('tenant.slug');
-        $invoice = $db->table($slug.'_tblinvoices as c')
-            ->leftJoin($slug.'_tblinvoicepaymentrecords as pr', 'pr.invoiceid', '=', 'c.id')
-            ->leftJoin($slug.'_tblcredits as cr', 'cr.invoice_id', '=', 'c.id')
+        $invoice = TenantQuery::table('invoices', $slug, 'c')
+            ->leftJoin('invoice_payment_records as pr', fn ($j) => $j->on('pr.invoiceid', '=', 'c.id')->where('pr.tenant_slug', '=', $slug))
+            ->leftJoin('applied_credits as cr', fn ($j) => $j->on('cr.invoice_id', '=', 'c.id')->where('cr.tenant_slug', '=', $slug))
             ->select(['c.*',  $db->raw('COALESCE(SUM(pr.amount), 0) as payment_records'),
                 $db->raw('COALESCE(SUM(cr.amount), 0) as credit_records'),
             ])
@@ -445,7 +446,7 @@ trait CreditNoteDbHelper
 
     protected function applyCredit(int $creditId, array $payload)
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = Session::get('tenant.slug');
 
         $credit_note = $this->retrieveCreditNoteFromPerfex($creditId);
@@ -482,7 +483,7 @@ trait CreditNoteDbHelper
             'amount' => $target_amount,
         ];
 
-        if ($db->table($slug.'_tblcredits')->insert($data)) {
+        if (TenantQuery::table('applied_credits', $slug)->insert($data)) {
 
             if ($deducted_amounts <= 0) {
                 $this->setStatusCreditNote($creditId, 2);
@@ -498,11 +499,11 @@ trait CreditNoteDbHelper
 
     protected function getCreditedInvoiceRecords(int $creditId)
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = Session::get('tenant.slug');
 
-        return $db->table($slug.'_tblcredits as c')
-            ->join($slug.'_tblinvoices as in', 'in.id', '=', 'c.invoice_id')
+        return TenantQuery::table('applied_credits', $slug, 'c')
+            ->join('invoices as in', fn ($j) => $j->on('in.id', '=', 'c.invoice_id')->where('in.tenant_slug', '=', $slug))
             ->select(['in.*', 'c.amount as credited_amount', 'c.invoice_id'])
             ->where('c.credit_id', $creditId)
             ->paginate(20);
@@ -510,17 +511,17 @@ trait CreditNoteDbHelper
 
     protected function getRefunds(int $creditId)
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = Session::get('tenant.slug');
 
-        return $db->table($slug.'_tblcreditnote_refunds as c')
+        return TenantQuery::table('credit_note_refunds', $slug, 'c')
             ->where('c.credit_note_id', $creditId)
             ->limit(100)->get();
     }
 
     protected function applyRefund(int $creditId, array $payload)
     {
-        $db = $this->connectToPerfexDatabase();
+        $db = $this->tenantDb();
         $slug = Session::get('tenant.slug');
 
         $credit_note = $this->retrieveCreditNoteFromPerfex($creditId);
@@ -549,7 +550,7 @@ trait CreditNoteDbHelper
 
         $deducted_amounts = $remaining_amount - $target_amount;
 
-        if ($db->table($slug.'_tblcreditnote_refunds')->insert($data)) {
+        if (TenantQuery::table('credit_note_refunds', $slug)->insert($data)) {
 
             if ($deducted_amounts <= 0) {
                 $this->setStatusCreditNote($creditId, 2);

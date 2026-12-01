@@ -23,9 +23,9 @@ class CustomerService implements CustomerContract
     {
 
         if ($isApi) {
-            $db = $this->connectToPerfexDatabase();
+            $db = $this->tenantDb();
 
-            $currency = $db->table('tblcurrencies')->where('name', $input['default_currency'])->first();
+            $currency = $db->table('currencies')->where('name', $input['default_currency'])->first();
             $input['default_currency'] = $currency->id ?? 1;
         }
         $company_email = $input['company_email'];
