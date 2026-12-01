@@ -1,0 +1,51 @@
+<?php
+
+return [
+
+    'title' => 'Ügyfelek',
+    'subtitle' => 'Elérhető ügyfelek.',
+    'create' => 'Ügyfél létrehozása',
+    'no_clients' => 'Nem találhatók ügyfelek.',
+    'create_your_first_client' => 'Hozza létre első ügyfelét.',
+    'client_name' => 'Ügyfél neve',
+    'client_email' => 'Ügyfél e-mail címe',
+    'client_business' => 'Ügyfél vállalkozása',
+    'client_phone' => 'Ügyfél telefonszáma',
+    'client_address' => 'Ügyfél címe',
+    'client_subscription' => 'Előfizetés',
+    'actions' => 'Műveletek',
+    'subscribed' => 'Előfizetve',
+    'free_plan' => 'Ingyenes csomag',
+    'manage' => 'Kezelés',
+
+    'manage_client' => 'Ügyfél kezelése',
+    'pro' => 'Pro',
+    'choose_action' => 'Válasszon műveletet ehhez a fiókhoz',
+    'login_as_client' => 'Bejelentkezés ügyfélként',
+    'login_as_client_desc' => 'Jelentkezzen be az ügyfél fiókjába segítségnyújtás vagy hibakeresés céljából.',
+    'remove_access' => 'Hozzáférés eltávolítása',
+    'remove_access_desc' => 'Vonja vissza az ügyfél fiókjához való hozzáférését. Többé nem fog tudni segíteni vagy megtekinteni az információikat.',
+    'remove_access_desc_understand' => 'Megértem, hogy ez a művelet végleges és nem vonható vissza.',
+    'remove_client' => 'Ügyfél eltávolítása',
+    'close' => 'Bezárás',
+
+    'new_client' => 'Új ügyfél',
+    'create_client' => 'Új ügyfél létrehozása',
+    'create_client_desc' => 'Hozzon létre új ügyfélfiókot a számlák, fizetések és előfizetések kezeléséhez.',
+
+    'create_client_error' => 'Hiba történt az ügyfél létrehozása során. Ellenőrizze az űrlapot, és próbálja újra.',
+    'has_errors' => 'Hibákat tartalmaz',
+    'personal_information' => 'Személyes adatok',
+    'personal_information_desc' => 'Adja meg az ügyfél személyes adatait, beleértve a nevét, e-mail címét és telefonszámát.',
+    'business_information' => 'Vállalkozási adatok',
+    'business_information_desc' => 'Adja meg az ügyfél vállalkozási adatait, beleértve a vállalkozás nevét és címét.',
+    'subscription_plan' => 'Előfizetési csomag',
+    'upload_company_logo' => 'Céglogó feltöltése',
+
+    'business_address' => 'Vállalkozás címe',
+    'business_address_desc' => 'Adja meg az ügyfél vállalkozásának címét, beleértve az utcát, várost, államot, irányítószámot és országot.',
+    'account_security' => 'Fiókbiztonság',
+    'account_security_desc' => 'Állítson be jelszót az ügyfél fiókjához, hogy bejelentkezhessen és kezelhesse számláit és fizetéseit.',
+    'back' => 'Vissza',
+    'continue' => 'Folytatás',
+];

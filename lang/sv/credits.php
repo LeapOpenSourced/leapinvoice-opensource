@@ -1,0 +1,46 @@
+<?php
+
+return [
+
+    'title' => 'Kreditnotor',
+    'subtitle' => 'Hantera dina kreditnotor',
+    'new_credit' => 'Ny kreditnota',
+
+    'password' => 'Det angivna lösenordet är felaktigt.',
+    'throttle' => 'För många inloggningsförsök. Försök igen om :seconds sekunder.',
+
+    'used_credits' => 'Använda kreditnotor',
+    'nav_details' => 'NAV-detaljer',
+    'sync' => 'Synkronisera',
+    'syncing' => 'Synkroniserar...',
+
+    'refund' => 'Återbetalning',
+    'apply_to_invoice' => 'Tillämpa på faktura',
+    'refund_credit' => 'Återbetala kredit',
+    'refund_amount' => 'Återbetalningsbelopp',
+    'credit_note' => 'Notering (valfritt)',
+    'cancel' => 'Avbryt',
+    'confirm_refund' => 'Bekräfta återbetalning',
+    'apply_credit_to_invoice' => 'Tillämpa kredit på faktura',
+    'remaining_credits' => 'Återstående krediter',
+    'apply_amount' => 'Tillämpat belopp',
+    'apply_credit' => 'Tillämpa kredit',
+    'description' => 'Beskrivning',
+    'reference' => 'Referens',
+    'from' => 'Från',
+    'credit_to' => 'Kredit till',
+    'rate' => 'Sats',
+    'tax' => 'Skatt',
+    'total' => 'Totalt',
+    'sub_total' => 'Delsumma',
+    'total_credit' => 'Total kredit',
+    'used_credit' => 'Använd kredit',
+    'refunds' => 'Återbetalningar',
+    'modal_note' => ' Denna kreditnota utfärdas på grund av returnerade varor och faktureringsjusteringar. Granska den refererade fakturan för fullständig transaktionshistorik.',
+    'system_note' => 'Detta är ett systemgenererat dokument. Ingen signatur krävs.',
+    'invoices_credited' => 'Krediterade fakturor',
+    'mode' => 'Läge',
+    'credits_created' => 'Kreditnota skapad',
+    'already_credited' => 'Redan kopplad till en kreditnota',
+    'invoice_need_nav' => 'Fakturan måste skickas in till NAV',
+];

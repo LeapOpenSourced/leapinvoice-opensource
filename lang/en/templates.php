@@ -1,0 +1,26 @@
+<?php
+
+return [
+    'title' => 'Preset Templates',
+    'subtitle' => 'Manage reusable payment, expense, and tax templates',
+    'new_template' => 'New Template',
+    'show_details' => 'Show Details',
+    'edit' => 'Edit',
+    'delete' => 'Delete',
+    'details_title' => 'Details',
+    'payment_modes' => 'Payment Modes:',
+    'expense_categories' => 'Expense Categories:',
+    'taxes' => 'Taxes:',
+    'close' => 'Close',
+    'apply_template' => 'Apply Template',
+    'success' => 'Template applied successfully',
+    'no_templates_title' => 'No templates yet',
+    'no_templates_desc' => 'No template to speed up payments, expenses, and tax handling.',
+    'create_template' => 'Create Template',
+    'slide_header_title' => 'Create Template',
+    'slide_header_subtitle' => 'Define reusable payments, expenses, and taxes',
+    'footer_info' => 'Changes are saved when you submit the form.',
+    'delete_modal_title' => 'Delete Template?',
+    'delete_modal_desc' => 'Are you sure you want to delete this template? This action cannot be undone.',
+    'cancel' => 'Cancel',
+];

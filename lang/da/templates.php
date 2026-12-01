@@ -1,0 +1,25 @@
+<?php
+
+return [
+    'title' => 'Forudindstillede skabeloner',
+    'subtitle' => 'Administrer genanvendelige betalings-, udgifts- og skattesatsskabeloner',
+    'new_template' => 'Ny skabelon',
+    'show_details' => 'Vis detaljer',
+    'edit' => 'Rediger',
+    'delete' => 'Slet',
+    'details_title' => 'Detaljer',
+    'payment_modes' => 'Betalingsmetoder',
+    'expense_categories' => 'Udgiftskategorier',
+    'taxes' => 'Skatter',
+    'close' => 'Luk',
+    'apply_template' => 'Anvend skabelon',
+    'no_templates_title' => 'Ingen skabeloner endnu',
+    'no_templates_desc' => 'Ingen skabelon til at fremskynde betalinger, udgifter og skattehåndtering.',
+    'create_template' => 'Opret skabelon',
+    'slide_header_title' => 'Opret skabelon',
+    'slide_header_subtitle' => 'Definer genanvendelige betalinger, udgifter og skatter',
+    'footer_info' => 'Ændringer gemmes, når du sender formularen.',
+    'delete_modal_title' => 'Slet skabelon?',
+    'delete_modal_desc' => 'Er du sikker på, at du vil slette denne skabelon? Denne handling kan ikke fortrydes.',
+    'cancel' => 'Annuller',
+];

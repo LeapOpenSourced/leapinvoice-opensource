@@ -1,0 +1,51 @@
+<?php
+
+return [
+
+    'title' => 'Klienci',
+    'subtitle' => 'Dostępni klienci.',
+    'create' => 'Utwórz klienta',
+    'no_clients' => 'Nie znaleziono klientów.',
+    'create_your_first_client' => 'Utwórz swojego pierwszego klienta.',
+    'client_name' => 'Nazwa klienta',
+    'client_email' => 'E-mail klienta',
+    'client_business' => 'Firma klienta',
+    'client_phone' => 'Telefon klienta',
+    'client_address' => 'Adres klienta',
+    'client_subscription' => 'Subskrypcja',
+    'actions' => 'Akcje',
+    'subscribed' => 'Subskrybowany',
+    'free_plan' => 'Plan darmowy',
+    'manage' => 'Zarządzaj',
+
+    'manage_client' => 'Zarządzaj klientem',
+    'pro' => 'Pro',
+    'choose_action' => 'Wybierz działanie dla tego konta',
+    'login_as_client' => 'Zaloguj jako klient',
+    'login_as_client_desc' => 'Zaloguj się na konto klienta, aby pomóc mu lub rozwiązać problemy.',
+    'remove_access' => 'Usuń dostęp do klienta',
+    'remove_access_desc' => 'Cofnij swój dostęp do konta klienta. Nie będziesz już mógł pomagać ani przeglądać jego informacji.',
+    'remove_access_desc_understand' => 'Rozumiem, że ta akcja jest trwała i nie można jej cofnąć.',
+    'remove_client' => 'Usuń klienta',
+    'close' => 'Zamknij',
+
+    'new_client' => 'Nowy klient',
+    'create_client' => 'Utwórz nowego klienta',
+    'create_client_desc' => 'Utwórz nowe konto klienta do zarządzania fakturami, płatnościami i subskrypcjami.',
+
+    'create_client_error' => 'Błąd podczas tworzenia klienta. Sprawdź formularz i spróbuj ponownie.',
+    'has_errors' => 'Zawiera błędy',
+    'personal_information' => 'Informacje osobiste',
+    'personal_information_desc' => 'Wprowadź dane osobowe klienta, w tym imię, e-mail i numer telefonu.',
+    'business_information' => 'Informacje o firmie',
+    'business_information_desc' => 'Wprowadź informacje o firmie klienta, w tym nazwę firmy i adres.',
+    'subscription_plan' => 'Plan subskrypcji',
+    'upload_company_logo' => 'Prześlij logo firmy',
+
+    'business_address' => 'Adres firmy',
+    'business_address_desc' => 'Wprowadź adres firmy klienta, w tym ulicę, miasto, województwo, kod pocztowy i kraj.',
+    'account_security' => 'Bezpieczeństwo konta',
+    'account_security_desc' => 'Ustaw hasło do konta klienta, aby mógł się logować i zarządzać fakturami oraz płatnościami.',
+    'back' => 'Wstecz',
+    'continue' => 'Kontynuuj',
+];

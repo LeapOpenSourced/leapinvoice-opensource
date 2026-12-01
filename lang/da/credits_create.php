@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'credits' => 'Kreditnotaer',
+    'dashboard' => 'Oversigt',
+    'new_credit' => 'Ny kreditnota',
+    'credit_number' => 'Kreditnotanummer',
+    'credit_item' => 'Kreditnotalinjer',
+    'credit_date' => 'Kreditnotadato',
+    'currency' => 'Valuta:',
+    'no_customers' => 'Ingen CRM-synkroniserede kunder endnu. Opret og synkroniser en kunde først.',
+    'customer' => 'Kunde',
+    'select_customer' => 'Vælg kunde',
+    'payment_method' => 'Betalingsmetode',
+    'billing_street' => 'Faktureringsadresse',
+    'billing_city_optional' => 'Faktureringsby (valgfrit)',
+    'billing_state_optional' => 'Faktureringsregion (valgfrit)',
+    'billing_zip_optional' => 'Faktureringspostnummer (valgfrit)',
+    'billing_country_optional' => 'Faktureringsland (valgfrit)',
+    'description' => 'Beskrivelse',
+    'quantity' => 'Antal',
+    'rate' => 'Pris',
+    'tax' => 'Moms',
+    'no_tax' => 'Ingen moms',
+    'add_line_item' => 'Tilføj linje',
+    'first_item_locked' => 'Den første linje kan ikke fjernes',
+    'create_credit' => 'Opret kreditnota',
+];

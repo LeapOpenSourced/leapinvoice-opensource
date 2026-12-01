@@ -1,0 +1,51 @@
+<?php
+
+return [
+
+    'title' => 'Kunder',
+    'subtitle' => 'Tilgjengelige kunder.',
+    'create' => 'Opprett kunde',
+    'no_clients' => 'Ingen kunder funnet.',
+    'create_your_first_client' => 'Opprett din første kunde.',
+    'client_name' => 'Kundenavn',
+    'client_email' => 'Kundens e-post',
+    'client_business' => 'Kundens bedrift',
+    'client_phone' => 'Kundetelefon',
+    'client_address' => 'Kundeadresse',
+    'client_subscription' => 'Abonnement',
+    'actions' => 'Handlinger',
+    'subscribed' => 'Abonnert',
+    'free_plan' => 'Gratis plan',
+    'manage' => 'Administrer',
+
+    'manage_client' => 'Administrer kunde',
+    'pro' => 'Pro',
+    'choose_action' => 'Velg en handling for denne kontoen',
+    'login_as_client' => 'Logg inn som kunde',
+    'login_as_client_desc' => 'Logg inn på kundens konto for å hjelpe dem eller feilsøke problemer.',
+    'remove_access' => 'Fjern tilgang til kunde',
+    'remove_access_desc' => 'Trekk tilbake tilgangen din til kundens konto. Du vil ikke lenger kunne hjelpe dem eller se informasjonen deres.',
+    'remove_access_desc_understand' => 'Jeg forstår at denne handlingen er permanent og ikke kan angres.',
+    'remove_client' => 'Fjern kunde',
+    'close' => 'Lukk',
+
+    'new_client' => 'Ny kunde',
+    'create_client' => 'Opprett ny kunde',
+    'create_client_desc' => 'Opprett en ny kundekonto for å administrere fakturaer, betalinger og abonnementer.',
+
+    'create_client_error' => 'Feil ved opprettelse av kunde. Kontroller skjemaet og prøv igjen.',
+    'has_errors' => 'Har feil',
+    'personal_information' => 'Personlig informasjon',
+    'personal_information_desc' => 'Skriv inn kundens personlige informasjon, inkludert navn, e-post og telefonnummer.',
+    'business_information' => 'Bedriftsinformasjon',
+    'business_information_desc' => 'Skriv inn kundens bedriftsinformasjon, inkludert bedriftsnavn og adresse.',
+    'subscription_plan' => 'Abonnementsplan',
+    'upload_company_logo' => 'Last opp firmalogo',
+
+    'business_address' => 'Bedriftsadresse',
+    'business_address_desc' => 'Skriv inn kundens bedriftsadresse, inkludert gate, by, stat, postnummer og land.',
+    'account_security' => 'Kontosikkerhet',
+    'account_security_desc' => 'Angi et passord for kundens konto slik at de kan logge inn og administrere fakturaer og betalinger.',
+    'back' => 'Tilbake',
+    'continue' => 'Fortsett',
+];

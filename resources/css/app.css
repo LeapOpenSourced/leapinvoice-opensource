@@ -1,0 +1,58 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+    [x-cloak] { display: none !important; }
+
+
+    /* Buttons */
+.driver-popover-footer button {
+  border-radius: 0.75rem;
+  padding: 0.45rem 0.9rem;
+  font-weight: 500;
+  transition: all 150ms ease;
+}
+
+/* Primary (Next / Done) */
+.driver-next-btn {
+  background-color: rgb(13 148 136); /* teal-600 */
+  color: white;
+}
+
+.driver-next-btn:hover {
+  background-color: rgb(15 118 110); /* teal-700 */
+}
+
+/* Secondary (Back) */
+.driver-popover-prev-btn {
+  background-color: white;
+  color: rgb(13 148 136) !important; /* teal-600 */
+  border: 1px solid rgb(204 251 241); /* teal-100 */
+}
+
+.driver-popover-prev-btn:hover{
+  background-color: rgb(240 253 250) !important; /* teal-50 */
+}
+
+.driver-popover {
+  animation: fadeUp 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+
+
+.driver-highlighted-element {
+  box-shadow:
+    0 0 0 4px rgba(45, 212, 191, 0.35),
+    0 0 0 8px rgba(45, 212, 191, 0.15);
+  border-radius: 0.75rem;
+}

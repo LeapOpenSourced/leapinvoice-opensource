@@ -1,0 +1,46 @@
+<?php
+
+return [
+
+    'title' => 'Jóváíró számlák',
+    'subtitle' => 'Jóváíró számlák kezelése',
+    'new_credit' => 'Új jóváíró számla',
+
+    'password' => 'A megadott jelszó helytelen.',
+    'throttle' => 'Túl sok bejelentkezési kísérlet. Kérjük, próbálja újra :seconds másodperc múlva.',
+
+    'used_credits' => 'Felhasznált jóváírások',
+    'nav_details' => 'NAV adatok',
+    'sync' => 'Szinkronizálás',
+    'syncing' => 'Szinkronizálás...',
+
+    'refund' => 'Visszatérítés',
+    'apply_to_invoice' => 'Alkalmazás számlára',
+    'refund_credit' => 'Jóváírás visszatérítése',
+    'refund_amount' => 'Visszatérítési összeg',
+    'credit_note' => 'Megjegyzés (opcionális)',
+    'cancel' => 'Mégse',
+    'confirm_refund' => 'Visszatérítés megerősítése',
+    'apply_credit_to_invoice' => 'Jóváírás alkalmazása számlára',
+    'remaining_credits' => 'Fennmaradó jóváírások',
+    'apply_amount' => 'Alkalmazott összeg',
+    'apply_credit' => 'Jóváírás alkalmazása',
+    'description' => 'Leírás',
+    'reference' => 'Hivatkozás',
+    'from' => 'Feladó',
+    'credit_to' => 'Jóváírás címzettje',
+    'rate' => 'Arány',
+    'tax' => 'Adó',
+    'total' => 'Összesen',
+    'sub_total' => 'Részösszeg',
+    'total_credit' => 'Teljes jóváírás',
+    'used_credit' => 'Felhasznált jóváírás',
+    'refunds' => 'Visszatérítések',
+    'modal_note' => ' Ez a jóváíró számla visszaküldött áruk és számlázási módosítások miatt került kiállításra. Kérjük, tekintse meg a hivatkozott számlát a teljes tranzakciós előzményekhez.',
+    'system_note' => 'Ez egy rendszer által generált dokumentum. Aláírás nem szükséges.',
+    'invoices_credited' => 'Jóváírt számlák',
+    'mode' => 'Mód',
+    'credits_created' => 'Helyesbítő számla létrehozva',
+    'already_credited' => 'Már helyesbítő számlához van kapcsolva',
+    'invoice_need_nav' => 'A számlát be kell küldeni a NAV rendszerébe',
+];

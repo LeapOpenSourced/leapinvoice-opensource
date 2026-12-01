@@ -1,0 +1,25 @@
+<?php
+
+return [
+    'title' => 'Forhåndsdefinerte maler',
+    'subtitle' => 'Administrer gjenbrukbare betalings-, utgifts- og skatte-maler',
+    'new_template' => 'Ny mal',
+    'show_details' => 'Vis detaljer',
+    'edit' => 'Rediger',
+    'delete' => 'Slett',
+    'details_title' => 'Detaljer',
+    'payment_modes' => 'Betalingsmåter',
+    'expense_categories' => 'Utgiftskategorier',
+    'taxes' => 'Skatter',
+    'close' => 'Lukk',
+    'apply_template' => 'Bruk mal',
+    'no_templates_title' => 'Ingen maler enda',
+    'no_templates_desc' => 'Ingen mal tilgjengelig for å effektivisere betalinger, utgifter og skattebehandling.',
+    'create_template' => 'Opprett mal',
+    'slide_header_title' => 'Opprett mal',
+    'slide_header_subtitle' => 'Definer gjenbrukbare betalinger, utgifter og skatter',
+    'footer_info' => 'Endringer lagres når du sender inn skjemaet.',
+    'delete_modal_title' => 'Slett mal?',
+    'delete_modal_desc' => 'Er du sikker på at du vil slette denne malen? Denne handlingen kan ikke angres.',
+    'cancel' => 'Avbryt',
+];

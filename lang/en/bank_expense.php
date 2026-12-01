@@ -1,0 +1,51 @@
+<?php
+
+return [
+    'parsed' => 'Parsed',
+    'parsing_left' => 'parsing credits left',
+    'renews' => 'Renews',
+    'assign_categories_continuing' => 'Assign categories before continuing',
+    'assign_categories_continuing_desc' => 'Please select a category for each expense. Once you confirm, these entries will be added and removed from this pending list.',
+    'categorized' => 'categorized',
+    'submit_expense' => 'Submit Expenses',
+    'delete' => 'Delete',
+    'add_to_expense' => 'Add to Expenses',
+    'add_to_expense_desc' => 'This will process and add entries from this statement.',
+    'cancel' => 'Cancel',
+    'continue' => 'Continue',
+    'delete_statement' => 'Delete Statement',
+    'delete_statement_desc' => 'This will permanently delete this statement and all pending entries.',
+    'select_category_all' => 'Selecting a category here will apply the same category to all items.',
+    'select_category_all_option' => 'Select category for all',
+    'date' => 'Date',
+    'description' => 'Description',
+    'counterparty' => 'Counterparty',
+    'expense_category' => 'Expense Category',
+    'amount' => 'Amount',
+    'actions' => 'Actions',
+    'delete_expense' => 'Delete Expense',
+    'delete_expense_desc' => 'This will permanently delete this expense.',
+    'no_expenses' => 'No expenses found for this statement.',
+
+    'expense_removed' => 'Expense removed',
+    'bank_statement_failed_to_save' => 'Failed to save bank statement',
+    'bank_statement_saved' => 'Bank statement saved successfully',
+    'parse_limit_reached' => 'Parse limit reached. Please wait until ',
+    'failed_to_parse' => 'Failed to parse bank statement',
+    'bank_statement_parsed' => 'Bank statement parsed successfully',
+    'bank_statement_converted' => 'Bank statement converted to expenses successfully',
+    'bank_statement_deleted' => 'Bank statement deleted successfully',
+    'please_parse_first' => 'Please parse the bank statement first',
+
+    'bank_statement_parse_overload' => 'Banking parse system has been overloaded. Please try again later.',
+
+    'bank_statement' => 'Bank Statements',
+    'Dashboard' => 'Dashboard',
+
+    'restore' => 'Restore',
+
+    'you_can_upload' => 'You can upload',
+    'this_month' => 'this month',
+    'renews_in' => 'Renews in',
+    'day' => 'day',
+];

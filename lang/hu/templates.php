@@ -1,0 +1,25 @@
+<?php
+
+return [
+    'title' => 'Előre beállított sablonok',
+    'subtitle' => 'Kezelje az újrahasználható fizetési, költség- és adósablonokat',
+    'new_template' => 'Új sablon',
+    'show_details' => 'Részletek megtekintése',
+    'edit' => 'Szerkesztés',
+    'delete' => 'Törlés',
+    'details_title' => 'Részletek',
+    'payment_modes' => 'Fizetési módok',
+    'expense_categories' => 'Költségkategóriák',
+    'taxes' => 'Adók',
+    'close' => 'Bezárás',
+    'apply_template' => 'Sablon alkalmazása',
+    'no_templates_title' => 'Még nincs sablon',
+    'no_templates_desc' => 'Nincs sablon a fizetések, költségek és adók gyorsításához.',
+    'create_template' => 'Sablon létrehozása',
+    'slide_header_title' => 'Sablon létrehozása',
+    'slide_header_subtitle' => 'Határozza meg az újrahasználható fizetéseket, költségeket és adókat',
+    'footer_info' => 'A változtatások mentésre kerülnek a űrlap elküldésekor.',
+    'delete_modal_title' => 'Sablon törlése?',
+    'delete_modal_desc' => 'Biztos, hogy törölni szeretné ezt a sablont? Ezt a műveletet nem lehet visszavonni.',
+    'cancel' => 'Mégse',
+];

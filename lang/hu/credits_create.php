@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'credits' => 'Helyesbítő számlák',
+    'dashboard' => 'Vezérlőpult',
+    'new_credit' => 'Új helyesbítő számla',
+    'credit_number' => 'Helyesbítő számla száma',
+    'credit_item' => 'Helyesbítő számla tételei',
+    'credit_date' => 'Helyesbítő számla dátuma',
+    'currency' => 'Pénznem:',
+    'no_customers' => 'Még nincsenek CRM-mel szinkronizált ügyfelek. Először hozzon létre és szinkronizáljon egy ügyfelet.',
+    'customer' => 'Ügyfél',
+    'select_customer' => 'Ügyfél kiválasztása',
+    'payment_method' => 'Fizetési mód',
+    'billing_street' => 'Számlázási cím',
+    'billing_city_optional' => 'Számlázási város (nem kötelező)',
+    'billing_state_optional' => 'Számlázási megye (nem kötelező)',
+    'billing_zip_optional' => 'Számlázási irányítószám (nem kötelező)',
+    'billing_country_optional' => 'Számlázási ország (nem kötelező)',
+    'description' => 'Leírás',
+    'quantity' => 'Mennyiség',
+    'rate' => 'Egységár',
+    'tax' => 'Adó',
+    'no_tax' => 'Nincs adó',
+    'add_line_item' => 'Tétel hozzáadása',
+    'first_item_locked' => 'Az első tétel nem távolítható el',
+    'create_credit' => 'Helyesbítő számla létrehozása',
+];

@@ -1,0 +1,20 @@
+User-agent: *
+
+# Allow public pages
+Allow: /
+
+# Block authenticated areas
+Disallow: /dashboard
+Disallow: /profile
+Disallow: /settings
+Disallow: /admin
+Disallow: /billing
+Disallow: /teams
+
+# Block common Laravel/system paths
+Disallow: /storage/
+Disallow: /telescope
+Disallow: /horizon
+
+# Sitemap
+Sitemap: https://leapinvoice.com/sitemap.xml

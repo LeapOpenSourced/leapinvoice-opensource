@@ -1,0 +1,51 @@
+<?php
+
+return [
+
+    'title' => 'Kunder',
+    'subtitle' => 'Tillgängliga kunder.',
+    'create' => 'Skapa kund',
+    'no_clients' => 'Inga kunder hittades.',
+    'create_your_first_client' => 'Skapa din första kund.',
+    'client_name' => 'Kundnamn',
+    'client_email' => 'Kundens e-post',
+    'client_business' => 'Kundföretag',
+    'client_phone' => 'Kundtelefon',
+    'client_address' => 'Kundadress',
+    'client_subscription' => 'Prenumeration',
+    'actions' => 'Åtgärder',
+    'subscribed' => 'Prenumererar',
+    'free_plan' => 'Gratisplan',
+    'manage' => 'Hantera',
+
+    'manage_client' => 'Hantera kund',
+    'pro' => 'Pro',
+    'choose_action' => 'Välj en åtgärd för detta konto',
+    'login_as_client' => 'Logga in som kund',
+    'login_as_client_desc' => 'Logga in på kundens konto för att hjälpa dem eller felsöka problem.',
+    'remove_access' => 'Ta bort åtkomst till kund',
+    'remove_access_desc' => 'Återkalla din åtkomst till kundens konto. Du kommer inte längre kunna hjälpa dem eller se deras information.',
+    'remove_access_desc_understand' => 'Jag förstår att denna åtgärd är permanent och inte kan ångras.',
+    'remove_client' => 'Ta bort kund',
+    'close' => 'Stäng',
+
+    'new_client' => 'Ny kund',
+    'create_client' => 'Skapa ny kund',
+    'create_client_desc' => 'Skapa ett nytt kundkonto för att hantera deras fakturor, betalningar och prenumerationer.',
+
+    'create_client_error' => 'Fel vid skapande av kund. Kontrollera formuläret och försök igen.',
+    'has_errors' => 'Har fel',
+    'personal_information' => 'Personlig information',
+    'personal_information_desc' => 'Ange kundens personliga information, inklusive namn, e-post och telefonnummer.',
+    'business_information' => 'Företagsinformation',
+    'business_information_desc' => 'Ange kundens företagsinformation, inklusive företagsnamn och adress.',
+    'subscription_plan' => 'Prenumerationsplan',
+    'upload_company_logo' => 'Ladda upp företagslogotyp',
+
+    'business_address' => 'Företagsadress',
+    'business_address_desc' => 'Ange kundens företagsadress, inklusive gata, stad, delstat, postnummer och land.',
+    'account_security' => 'Kontosäkerhet',
+    'account_security_desc' => 'Ange ett lösenord för kundens konto så att de kan logga in och hantera sina fakturor och betalningar.',
+    'back' => 'Tillbaka',
+    'continue' => 'Fortsätt',
+];

@@ -1,0 +1,46 @@
+<?php
+
+return [
+
+    'title' => 'Kreditnotaer',
+    'subtitle' => 'Administrer dine kreditnotaer',
+    'new_credit' => 'Ny kreditnota',
+
+    'password' => 'Den angivne adgangskode er forkert.',
+    'throttle' => 'For mange loginforsøg. Prøv igen om :seconds sekunder.',
+
+    'used_credits' => 'Brugte kreditnotaer',
+    'nav_details' => 'NAV-detaljer',
+    'sync' => 'Synkroniser',
+    'syncing' => 'Synkroniserer...',
+
+    'refund' => 'Refusion',
+    'apply_to_invoice' => 'Anvend på faktura',
+    'refund_credit' => 'Refunder kredit',
+    'refund_amount' => 'Refusionsbeløb',
+    'credit_note' => 'Note (valgfrit)',
+    'cancel' => 'Annuller',
+    'confirm_refund' => 'Bekræft refusion',
+    'apply_credit_to_invoice' => 'Anvend kredit på faktura',
+    'remaining_credits' => 'Resterende kredit',
+    'apply_amount' => 'Anvendt beløb',
+    'apply_credit' => 'Anvend kredit',
+    'description' => 'Beskrivelse',
+    'reference' => 'Reference',
+    'from' => 'Fra',
+    'credit_to' => 'Kredit til',
+    'rate' => 'Sats',
+    'tax' => 'Skat',
+    'total' => 'Total',
+    'sub_total' => 'Subtotal',
+    'total_credit' => 'Samlet kredit',
+    'used_credit' => 'Brugt kredit',
+    'refunds' => 'Refusioner',
+    'modal_note' => ' Denne kreditnota er udstedt på grund af returnerede varer og faktureringsjusteringer. Gennemgå venligst den refererede faktura for fuld transaktionshistorik.',
+    'system_note' => 'Dette er et systemgenereret dokument. Ingen underskrift kræves.',
+    'invoices_credited' => 'Krediterede fakturaer',
+    'mode' => 'Tilstand',
+    'credits_created' => 'Kreditnota oprettet',
+    'already_credited' => 'Allerede knyttet til kreditnota',
+    'invoice_need_nav' => 'Fakturaen skal indsendes til NAV',
+];

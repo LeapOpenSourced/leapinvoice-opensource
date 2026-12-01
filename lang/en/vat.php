@@ -1,0 +1,42 @@
+<?php
+
+return [
+    'range_type' => 'Range Type',
+    'range_type_quarter' => 'By Quarter',
+    'range_type_date' => 'By Custom Date',
+    'end_date' => 'End Date',
+    'start_date' => 'Start Date',
+    'export' => 'Export',
+    'breakdown' => 'Full breakdown',
+    'breakdown_note' => 'Include detailed VAT entries and expense breakdown.
+                            Leave unchecked to export totals only.',
+    'export_date' => 'Export by Date',
+    'select_date_range' => 'Select Date Range',
+    'export_vat' => ' Export VAT Report',
+    'export_vat_all' => ' Export All',
+
+    'title' => 'VAT Reports',
+    'subtitle' => 'View and manage VAT by quarter',
+    'default' => 'Default',
+    'year' => 'Year',
+    'quarter' => 'Quarter',
+    'q1' => 'Q1 · Jan – Mar',
+    'q2' => 'Q2 · Apr – Jun',
+    'q3' => 'Q3 · Jul – Sep',
+    'q4' => 'Q4 · Oct – Dec',
+    'collected' => 'VAT Collected',
+    'paid' => 'VAT Paid',
+    'payable' => 'VAT Payable',
+    'mark_paid' => 'Mark VAT as Paid',
+    'confirm_payment' => 'Confirm VAT Payment',
+    'about_to_pay' => 'You are about to mark',
+    'for_quarter' => 'as paid for',
+    'cannot_undo' => 'This action cannot be undone.',
+    'cancel' => 'Cancel',
+    'confirm_pay' => 'Confirm & Pay',
+    'processing' => 'Processing...',
+    'info' => 'VAT values are calculated automatically from invoices and expenses based on date. Editing data will update VAT totals for the corresponding quarter.',
+
+    'manual_invoices' => 'Manual Invoices',
+    'recurring_invoices' => 'Recurring Invoices',
+];

@@ -1,0 +1,25 @@
+<?php
+
+return [
+    'title' => 'Förinställda mallar',
+    'subtitle' => 'Hantera återanvändbara betalnings-, kostnads- och skattesatser',
+    'new_template' => 'Ny mall',
+    'show_details' => 'Visa detaljer',
+    'edit' => 'Redigera',
+    'delete' => 'Ta bort',
+    'details_title' => 'Detaljer',
+    'payment_modes' => 'Betalningsmetoder',
+    'expense_categories' => 'Kostnadskategorier',
+    'taxes' => 'Skatter',
+    'close' => 'Stäng',
+    'apply_template' => 'Använd mall',
+    'no_templates_title' => 'Inga mallar ännu',
+    'no_templates_desc' => 'Ingen mall för att snabba upp betalningar, kostnader och skattehantering.',
+    'create_template' => 'Skapa mall',
+    'slide_header_title' => 'Skapa mall',
+    'slide_header_subtitle' => 'Definiera återanvändbara betalningar, kostnader och skatter',
+    'footer_info' => 'Ändringar sparas när du skickar formuläret.',
+    'delete_modal_title' => 'Ta bort mall?',
+    'delete_modal_desc' => 'Är du säker på att du vill ta bort denna mall? Denna åtgärd kan inte ångras.',
+    'cancel' => 'Avbryt',
+];

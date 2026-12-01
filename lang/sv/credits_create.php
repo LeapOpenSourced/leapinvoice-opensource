@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'credits' => 'Kreditnotor',
+    'dashboard' => 'Översikt',
+    'new_credit' => 'Ny kreditnota',
+    'credit_number' => 'Kreditnotanummer',
+    'credit_item' => 'Kreditnotarader',
+    'credit_date' => 'Kreditnotadatum',
+    'currency' => 'Valuta:',
+    'no_customers' => 'Inga CRM-synkroniserade kunder ännu. Skapa och synkronisera först en kund.',
+    'customer' => 'Kund',
+    'select_customer' => 'Välj kund',
+    'payment_method' => 'Betalningsmetod',
+    'billing_street' => 'Fakturaadress',
+    'billing_city_optional' => 'Fakturaort (valfritt)',
+    'billing_state_optional' => 'Fakturaregion (valfritt)',
+    'billing_zip_optional' => 'Fakturapostnummer (valfritt)',
+    'billing_country_optional' => 'Fakturaland (valfritt)',
+    'description' => 'Beskrivning',
+    'quantity' => 'Antal',
+    'rate' => 'Pris',
+    'tax' => 'Moms',
+    'no_tax' => 'Ingen moms',
+    'add_line_item' => 'Lägg till rad',
+    'first_item_locked' => 'Den första raden kan inte tas bort',
+    'create_credit' => 'Skapa kreditnota',
+];

@@ -1,0 +1,25 @@
+<?php
+
+return [
+    'title' => 'Szablony gotowe',
+    'subtitle' => 'Zarządzaj wielokrotnego użytku szablonami płatności, wydatków i podatków',
+    'new_template' => 'Nowy szablon',
+    'show_details' => 'Pokaż szczegóły',
+    'edit' => 'Edytuj',
+    'delete' => 'Usuń',
+    'details_title' => 'Szczegóły',
+    'payment_modes' => 'Formy płatności',
+    'expense_categories' => 'Kategorie wydatków',
+    'taxes' => 'Podatki',
+    'close' => 'Zamknij',
+    'apply_template' => 'Zastosuj szablon',
+    'no_templates_title' => 'Brak szablonów',
+    'no_templates_desc' => 'Brak szablonu do przyspieszenia obsługi płatności, wydatków i podatków.',
+    'create_template' => 'Utwórz szablon',
+    'slide_header_title' => 'Utwórz szablon',
+    'slide_header_subtitle' => 'Zdefiniuj wielokrotnego użytku płatności, wydatki i podatki',
+    'footer_info' => 'Zmiany są zapisywane po przesłaniu formularza.',
+    'delete_modal_title' => 'Usunąć szablon?',
+    'delete_modal_desc' => 'Czy na pewno chcesz usunąć ten szablon? Tej operacji nie można cofnąć.',
+    'cancel' => 'Anuluj',
+];

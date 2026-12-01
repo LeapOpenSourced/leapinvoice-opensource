@@ -1,0 +1,145 @@
+<?php
+
+return [
+    'business_information_title' => 'Bedriftsinformasjon',
+    'business_information_hint' => 'Oppdater bedriftsidentifikasjon og logo. Dette vises på fakturaer.',
+
+    'business_identification' => 'Bedriftsidentifikasjon',
+    'business_identification_hint' => 'MVA, organisasjonsnummer eller annen offisiell ID.',
+
+    'company_logo' => 'Firmalogo',
+    'current_logo' => 'Gjeldende logo',
+    'company_logo_hint' => 'PNG eller JPG, maks 2MB. Brukes på fakturaer.',
+
+    'display_currency' => 'Visningsvaluta',
+    'display_currency_hint' => 'Velg valutaene som skal vises eller brukes i transaksjoner.',
+
+    'vat_business_info' => 'MVA / Bedriftsinformasjon',
+    'profile_info' => 'Profilinformasjon',
+    'update_password' => 'Oppdater passord',
+    'manage_users' => 'Brukere',
+    'delete_account' => 'Slett konto',
+
+    'profile_information_title' => 'Profilinformasjon',
+    'profile_information_hint' => 'Oppdater kontoinformasjonen og e-postadressen din.',
+
+    'name' => 'Navn',
+    'business_name' => 'Firmanavn',
+    'default_currency' => 'Standardvaluta',
+    'default_currency_hint' => 'Dette brukes som standardvaluta for fakturaer, utgifter og rapporter.',
+
+    'business_address' => 'Bedriftsadresse',
+    'city' => 'By',
+    'state' => 'Fylke',
+    'postal_code' => 'Postnummer',
+    'country' => 'Land',
+    'business_phone' => 'Bedriftstelefon',
+    'email' => 'E-post',
+
+    'email_unverified' => 'E-postadressen din er ikke verifisert.',
+    'resend_verification' => 'Klikk her for å sende bekreftelsen på nytt.',
+    'verification_sent' => 'En ny bekreftelseslenke er sendt til e-posten din.',
+
+    'update_password_title' => 'Oppdater passord',
+    'update_password_hint' => 'Bruk et langt og sikkert passord for å holde kontoen trygg.',
+
+    'current_password' => 'Nåværende passord',
+    'new_password' => 'Nytt passord',
+    'confirm_password' => 'Bekreft passord',
+
+    'delete_account_title' => 'Slett konto',
+    'delete_account_warning' => 'Når kontoen slettes, blir alle data permanent fjernet.',
+
+    'confirm_delete_title' => 'Er du sikker på at du vil slette kontoen?',
+    'confirm_delete_description' => 'Skriv inn passordet ditt for å bekrefte sletting.',
+
+    'manage_users_title' => 'Administrer brukere',
+    'manage_users_hint' => 'Legg til brukere på bedriftskontoen din. Teammedlemmer får full tilgang.',
+    'new_user_name' => 'Navn på ny bruker',
+    'new_user_email' => 'E-post til ny bruker',
+    'new_user_password' => 'Passord',
+    'new_user_password_confirmation' => 'Bekreft passord',
+    'add_user' => 'Legg til bruker',
+    'user_created' => 'Bruker opprettet.',
+    'user_deleted' => 'Bruker slettet.',
+    'ownership_transferred' => 'Eierskap overført.',
+    'company_users' => 'Bedriftsbrukere',
+    'access' => 'Tilgang',
+    'full_access' => 'Full tilgang',
+    'actions' => 'Handlinger',
+    'owner' => 'Eier',
+    'transfer_ownership' => 'Gjør til eier',
+    'delete_user' => 'Slett bruker',
+    'confirm_delete_user' => 'Slette denne brukeren?',
+    'owner_only_action_error' => 'Kun kontoeieren kan administrere brukere.',
+    'cannot_delete_yourself_error' => 'Du kan ikke slette deg selv fra denne listen.',
+    'cannot_delete_owner_error' => 'Kontoeieren kan ikke slettes.',
+    'cannot_transfer_to_yourself_error' => 'Du er allerede kontoeieren.',
+    'you' => 'Deg',
+
+    'password' => 'Passord',
+    'save' => 'Lagre',
+    'saved' => 'Lagret.',
+    'cancel' => 'Avbryt',
+    'nav_title' => 'Ungarsk NAV-informasjon',
+    'nav_desc' => 'Legg til påloggingsinformasjon for NAV-kontoen din, alle felt er påkrevd',
+
+    'nav_username' => 'NAV-brukernavn',
+    'nav_password' => 'NAV-passord',
+    'nav_tax' => 'NAV-skattenummer',
+    'sign_key' => 'Signeringsnøkkel',
+    'ex_key' => 'Utvekslingsnøkkel',
+    'nav_credential_error' => 'NAV-påloggingsinformasjonen er ugyldig, eller NAV-tjenesten er utilgjengelig.',
+
+    'danger_zone' => 'Faresone',
+    'action_irreversible' => 'Disse handlingene kan ikke angres. Vennligst velg nøye.',
+
+    'reset_account' => 'Tilbakestill konto',
+    'reset_account_desc' => 'Fjern alle dataene dine og start på nytt. Kontoen din vil fortsatt være aktiv.',
+
+    'reset' => 'Tilbakestill',
+    'delete_account_desc' => 'Slett kontoen din permanent og alle tilknyttede data.',
+
+    'reset_account_title' => 'Er du sikker på at du vil tilbakestille kontoen din?',
+    'confirm_reset_account' => 'Bekreft tilbakestilling av konto',
+    'confirm_reset_account_description' => 'Tilbakestilling av kontoen din vil permanent slette alle dataene dine, inkludert fakturaer, utgifter, kunder og innstillinger. Kontoen din vil fortsatt være aktiv, men alle data fjernes. Vennligst skriv inn passordet ditt for å bekrefte at du vil tilbakestille kontoen.',
+    'account_reset_success' => 'Kontoen er tilbakestilt.',
+    'account_reset_success_desc' => 'Kontoen din har blitt tilbakestilt. Du kan nå starte på nytt.',
+    'ok' => 'OK',
+
+    // Norwegian (no)
+    'nav_banner_title' => 'NAV-integrasjon',
+    'nav_banner_subtitle' => 'Konfigurer ungarsk NAV-fakturering.',
+
+    'profile_sub' => 'Oppdater kontoen og personopplysningene dine.',
+    'password_sub' => 'Hold kontoen din sikker med et sterkt passord.',
+    'manage_sub' => 'Inviter og administrer teammedlemmene dine.',
+    'subscription' => 'Abonnement',
+    'cancel_subscription' => 'Avslutt abonnement',
+    'subscription_sub' => 'Administrer abonnementsplanen og faktureringsdetaljene dine.',
+    'subscription_management' => 'Abonnementsadministrasjon',
+    'subscription_cancel_sub1' => 'Du bruker for øyeblikket',
+    'subscription_cancel_sub2' => 'Neste betaling:',
+    'subscription_cancel_sub3' => 'Abonnementet ditt vil bli avsluttet ved slutten av faktureringsperioden.',
+    'subscription_cancel_sub4' => 'Abonnementet ditt vil fornyes automatisk.',
+    'subscription_cancel_sub5' => 'Du har ikke et aktivt abonnement.',
+    'subscription_cancel_sub6' => 'Endringer kan ta opptil ett minutt før de vises.',
+    'keep_subscription' => 'Behold abonnement',
+    'subscription_cancel_sub7' => 'Du vil fortsatt ha tilgang frem til slutten av faktureringsperioden.',
+    'resume_subscription' => 'Gjenoppta abonnement',
+
+    'partner_mode_desc' => 'Når dette er aktivert, kan du invitere og administrere flere kunder under én konto. Dette er ideelt for regnskapsførere, bokholdere eller byråer som administrerer flere virksomheter. Hver kunde vil ha sine egne separate data og fakturaer, men du kan enkelt bytte mellom dem fra profilen din.',
+    'vat_enabled' => 'MVA aktivert',
+    'vat_enabled_desc' => 'Når dette er aktivert, vil MVA bli beregnet og vist på fakturaer basert på MVA-satsen du angir for hvert produkt eller hver tjeneste. Dette er viktig for virksomheter som er pålagt å kreve inn MVA på salgene sine.',
+    'payment_reminder_settings' => 'Innstillinger for betalingspåminnelser',
+    'payment_reminder_settings_desc' => 'Angi hvor mange dager før forfallsdato systemet skal sende en påminnelse.',
+    'payment_reminder_count' => 'Dager før forfallsdato',
+
+    'partner_title' => 'Kontomodus',
+    'partner_desc' => 'Konto i partnermodus kan invitere og administrere flere kunder',
+    'partner_mode' => 'Partnermodus',
+    'economic_credential_error' => 'E-conomic-legitimasjonen er ugyldig, eller tjenesten er utilgjengelig.',
+    'economic_connected' => 'Koblet til e-conomic',
+    'economic_disconnect' => 'Koble fra',
+    'economic_connect' => 'Koble til e-conomic',
+];

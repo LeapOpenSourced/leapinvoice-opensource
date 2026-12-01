@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'credits' => 'Faktury korygujące',
+    'dashboard' => 'Panel główny',
+    'new_credit' => 'Nowa faktura korygująca',
+    'credit_number' => 'Numer faktury korygującej',
+    'credit_item' => 'Pozycje faktury korygującej',
+    'credit_date' => 'Data faktury korygującej',
+    'currency' => 'Waluta:',
+    'no_customers' => 'Brak klientów zsynchronizowanych z CRM. Najpierw utwórz i zsynchronizuj klienta.',
+    'customer' => 'Klient',
+    'select_customer' => 'Wybierz klienta',
+    'payment_method' => 'Metoda płatności',
+    'billing_street' => 'Adres rozliczeniowy',
+    'billing_city_optional' => 'Miasto rozliczeniowe (opcjonalnie)',
+    'billing_state_optional' => 'Województwo rozliczeniowe (opcjonalnie)',
+    'billing_zip_optional' => 'Kod pocztowy rozliczeniowy (opcjonalnie)',
+    'billing_country_optional' => 'Kraj rozliczeniowy (opcjonalnie)',
+    'description' => 'Opis',
+    'quantity' => 'Ilość',
+    'rate' => 'Stawka',
+    'tax' => 'Podatek',
+    'no_tax' => 'Bez podatku',
+    'add_line_item' => 'Dodaj pozycję',
+    'first_item_locked' => 'Nie można usunąć pierwszej pozycji',
+    'create_credit' => 'Utwórz fakturę korygującą',
+];

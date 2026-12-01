@@ -1,0 +1,46 @@
+<?php
+
+return [
+
+    'title' => 'Noty kredytowe',
+    'subtitle' => 'Zarządzaj swoimi notami kredytowymi',
+    'new_credit' => 'Nowa nota kredytowa',
+
+    'password' => 'Podane hasło jest nieprawidłowe.',
+    'throttle' => 'Zbyt wiele prób logowania. Spróbuj ponownie za :seconds sekund.',
+
+    'used_credits' => 'Wykorzystane noty kredytowe',
+    'nav_details' => 'Szczegóły NAV',
+    'sync' => 'Synchronizuj',
+    'syncing' => 'Synchronizacja...',
+
+    'refund' => 'Zwrot',
+    'apply_to_invoice' => 'Zastosuj do faktury',
+    'refund_credit' => 'Zwrot środków z kredytu',
+    'refund_amount' => 'Kwota zwrotu',
+    'credit_note' => 'Notatka (opcjonalnie)',
+    'cancel' => 'Anuluj',
+    'confirm_refund' => 'Potwierdź zwrot',
+    'apply_credit_to_invoice' => 'Zastosuj kredyt do faktury',
+    'remaining_credits' => 'Pozostały kredyt',
+    'apply_amount' => 'Kwota do zastosowania',
+    'apply_credit' => 'Zastosuj kredyt',
+    'description' => 'Opis',
+    'reference' => 'Referencja',
+    'from' => 'Od',
+    'credit_to' => 'Kredyt dla',
+    'rate' => 'Stawka',
+    'tax' => 'Podatek',
+    'total' => 'Łącznie',
+    'sub_total' => 'Suma częściowa',
+    'total_credit' => 'Całkowity kredyt',
+    'used_credit' => 'Wykorzystany kredyt',
+    'refunds' => 'Zwroty',
+    'modal_note' => ' Ta nota kredytowa została wystawiona z powodu zwróconych towarów i korekt rozliczeniowych. Prosimy o sprawdzenie powiązanej faktury w celu uzyskania pełnej historii transakcji.',
+    'system_note' => 'To jest dokument wygenerowany automatycznie. Podpis nie jest wymagany.',
+    'invoices_credited' => 'Faktury objęte kredytem',
+    'mode' => 'Tryb',
+    'credits_created' => 'Utworzono fakturę korygującą',
+    'already_credited' => 'Już powiązano z fakturą korygującą',
+    'invoice_need_nav' => 'Faktura musi zostać przesłana do NAV',
+];

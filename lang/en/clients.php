@@ -1,0 +1,51 @@
+<?php
+
+return [
+
+    'title' => 'Clients',
+    'subtitle' => 'Accessible clients.',
+    'create' => 'Create Client',
+    'no_clients' => 'No clients found.',
+    'create_your_first_client' => 'Create your first client.',
+    'client_name' => 'Client Name',
+    'client_email' => 'Client Email',
+    'client_business' => 'Client Business',
+    'client_phone' => 'Client Phone',
+    'client_address' => 'Client Address',
+    'client_subscription' => 'Subscription',
+    'actions' => 'Actions',
+    'subscribed' => 'Subscribed',
+    'free_plan' => 'Free Plan',
+    'manage' => 'Manage',
+
+    'manage_client' => 'Manage Client',
+    'pro' => 'Pro',
+    'choose_action' => 'Choose an action for this account',
+    'login_as_client' => 'Login as Client',
+    'login_as_client_desc' => "Login to the client's account to assist them or troubleshoot issues.",
+    'remove_access' => 'Remove Access to Client',
+    'remove_access_desc' => "Revoke your access to the client's account. You will no longer be able to assist them or view their information.",
+    'remove_access_desc_understand' => ' I understand this action is permanent and cannot be undone.',
+    'remove_client' => 'Remove Client',
+    'close' => 'Close',
+
+    'new_client' => 'New Client',
+    'create_client' => 'Create New Client',
+    'create_client_desc' => 'Create a new client account to manage their invoices, payments, and subscriptions.',
+
+    'create_client_error' => 'Error creating client. Please check the form and try again.',
+    'has_errors' => 'Has Errors',
+    'personal_information' => 'Personal Information',
+    'personal_information_desc' => "Enter the client's personal information, including their name, email, and phone number.",
+    'business_information' => 'Business Information',
+    'business_information_desc' => "Enter the client's business information, including their business name and address.",
+    'subscription_plan' => 'Subscription Plan',
+    'upload_company_logo' => 'Upload Company Logo',
+
+    'business_address' => 'Business Address',
+    'business_address_desc' => "Enter the client's business address, including street, city, state, postal code, and country.",
+    'account_security' => 'Account Security',
+    'account_security_desc' => "Set a password for the client's account to allow them to log in and manage their invoices and payments.",
+    'back' => 'Back',
+    'continue' => 'Continue',
+];
