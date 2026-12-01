@@ -33,7 +33,9 @@ use App\Http\Middleware\OnboardingMiddleWare;
 use App\Http\Middleware\PartnerMiddleware;
 use App\Http\Middleware\SetLocale;
 use App\Http\Middleware\SuperAdminMiddleWare;
+use App\Http\Controllers\DesktopSetupController;
 use App\Http\Middleware\EnsureMarketingSite;
+use App\Http\Middleware\EnsureRunningNatively;
 use App\Http\Middleware\TenantDbCheck;
 use App\Http\Middleware\TenantMiddleware;
 use Illuminate\Http\Request;
@@ -307,6 +309,12 @@ Route::group([
     Route::get('/terms-of-services', [ContentController::class, 'terms_of_service'])->name('terms.show');
     Route::get('/privacy-policy', [ContentController::class, 'privacy_policy'])->name('policy.show');
 
+});
+
+// Desktop app (NativePHP) first-launch setup; 404 in the web version.
+Route::middleware(EnsureRunningNatively::class)->prefix('desktop')->group(function () {
+    Route::get('/setup', [DesktopSetupController::class, 'show'])->name('desktop.setup');
+    Route::post('/setup', [DesktopSetupController::class, 'store'])->name('desktop.setup.store');
 });
 
 Route::get('/', function () {

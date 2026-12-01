@@ -22,3 +22,7 @@
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# Desktop app (NativePHP) build output
+/dist
+/nativephp/electron/dist
