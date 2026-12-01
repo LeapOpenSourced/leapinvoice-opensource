@@ -22,10 +22,6 @@ class BankStatementExpenseLivewire extends Component
 
     public $expenseCategories;
 
-    public $userParsingLimit = 0;
-
-    public $renewAt;
-
     public $showMatcher = false;
 
     public $selectedExpenseId = null;
@@ -89,8 +85,6 @@ class BankStatementExpenseLivewire extends Component
         $this->bankStatementFile = BankStatementFile::findOrFail($bankStatement_id);
 
         $this->expenseCategories = $this->retrieveExpensesCategories();
-        $this->userParsingLimit = Auth::user()->parsing_limit;
-        $this->renewAt = Auth::user()->parsing_limit_refresh;
 
         $this->reloadPage();
 

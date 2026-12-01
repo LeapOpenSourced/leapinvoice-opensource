@@ -270,7 +270,8 @@ PROMPT;
     {
         $user = Auth::user();
 
-        if ($user->parsing_limit === 0) {
+        // AI parsing uses the instance's own Anthropic key (CLAUDE_KEY).
+        if (blank(config('services.claude.key'))) {
             return 0;
         }
 

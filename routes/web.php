@@ -4,7 +4,6 @@ use App\Enums\Language\Translation;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AnalyticsController;
 use App\Http\Controllers\BankStatementFileController;
-use App\Http\Controllers\BillingController;
 use App\Http\Controllers\BlogController;
 use App\Http\Controllers\ClientMemberController;
 use App\Http\Controllers\ContentController;
@@ -22,11 +21,9 @@ use App\Http\Controllers\NavCreditNotesController;
 use App\Http\Controllers\NavInvoiceController;
 use App\Http\Controllers\OnBoardingController;
 use App\Http\Controllers\PaymentModeController;
-use App\Http\Controllers\PaddleWebhookController;
 use App\Http\Controllers\PendingInvoiceRequestController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SitemapController;
-use App\Http\Controllers\StripeWebhookController;
 use App\Http\Controllers\SupportController;
 use App\Http\Controllers\TaxController;
 use App\Http\Controllers\TemplateController;
@@ -53,14 +50,6 @@ Route::group([
     Route::get('/', function () {
         return view('welcome');
     })->name('landing');
-
-        Route::get('/lifetime-deal', function () {
-        return view('public.lifetime-page');
-    })->name('promo.lifetime-99-usd');
-
-            Route::get('/pro-1-dollar-3-months', function () {
-        return view('public.one-dollar-page');
-    })->name('promo.pro-1-usd-3-months');
 
      Route::get('/generate-invoice', [InvoiceController::class, 'public_create'])->name('public.invoices.create');
      Route::post('/generate-invoice', [InvoiceController::class, 'public_store'])->name('public.invoices.store');
@@ -215,8 +204,6 @@ Route::group([
 
             Route::get('/dashboard', [DashBoardController::class, 'index'])->middleware(['auth', 'verified'])->name('dashboard');
 
-            Route::get('/billing', [BillingController::class, 'index'])->name('billing.plans');
-            Route::post('/subscribe', [BillingController::class, 'subscribe'])->name('billing.subscribe');
         });
         Route::get('/tenant/sync', [CustomerController::class, 'syncTenantRequest'])->name('tenant.sync');
         Route::get('/tenant/pending', [CustomerController::class, 'db_pending'])->name('tenant.pending');
@@ -270,8 +257,6 @@ Route::group([
         Route::post('/profile/reset', [ProfileController::class, 'reset'])->name('profile.reset');
         Route::delete('/profile/partner/{member}', [ProfileController::class, 'remove_partner'])->name('profile.partner.remove');
 
-        Route::post('/profile/cancel', [ProfileController::class, 'cancelSubscription'])->name('profile.subscription.cancel');
-        Route::post('/profile/resume', [ProfileController::class, 'resumeSubscription'])->name('profile.subscription.resume');
 
         Route::patch('/profile/token', [TokenController::class, 'regenerate'])->name('profile.mcp.token.toggle');
 
@@ -316,11 +301,8 @@ Route::group([
 
     Route::get('/terms-of-services', [ContentController::class, 'terms_of_service'])->name('terms.show');
     Route::get('/privacy-policy', [ContentController::class, 'privacy_policy'])->name('policy.show');
-    Route::get('/pricing', [ContentController::class, 'pricing'])->name('pricing.show');
 
 });
-Route::post('/billing/stripe-webhook', [StripeWebhookController::class, 'handleWebhook']);
-Route::post('/billing/paddle-webhook', PaddleWebhookController::class);
 
 Route::get('/', function () {
     return redirect()->route('landing', [

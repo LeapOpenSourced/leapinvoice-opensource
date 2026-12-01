@@ -78,9 +78,6 @@
                                 <th class="px-6 py-4 text-left text-sm font-medium text-slate-500">
                                     {{ __('clients.client_email') }}
                                 </th>
-                                <th class="px-6 py-4 text-left text-sm font-medium text-slate-500">
-                                    {{ __('clients.client_subscription') }}
-                                </th>
                                 <th class="px-6 py-4 text-right text-sm font-medium text-slate-500">
                                     {{ __('clients.actions') }}
                                 </th>
@@ -102,27 +99,6 @@
 
                                     <td class="px-6 py-4 text-slate-600">
                                         {{ $client->email ?? '—' }}
-                                    </td>
-                                    <td class="px-6 py-4">
-                                        @if($client->is_pro)
-                                            <div
-                                                class="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5">
-                                                <div class="h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></div>
-
-                                                <span class="text-sm font-semibold text-emerald-700">
-                                                    {{ __('clients.subscribed') }}
-                                                </span>
-                                            </div>
-                                        @else
-                                            <div
-                                                class="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-gray-50 px-3 py-1.5">
-                                                <div class="h-2 w-2 rounded-full bg-gray-400"></div>
-
-                                                <span class="text-sm font-medium text-gray-600">
-                                                    {{ __('clients.free_plan') }}
-                                                </span>
-                                            </div>
-                                        @endif
                                     </td>
 
                                     <td class="px-6 py-4 text-right" x-data="{ openManageModal: false }">

@@ -5,7 +5,7 @@
     $description = 'A practical, opinionated look at the best invoice software for freelancers and small businesses in 2026 — LeapInvoice, QuickBooks, FreshBooks, Xero, Wave and Zoho compared on price, VAT, ease of use and international support.';
 
     $competitors = [
-        ['name' => 'LeapInvoice',      'price' => 'Free · €9/mo Pro', 'invoices' => 'Unlimited (free)', 'vat_eu' => '✓ Native',       'nav_it' => '✓ Hungary NAV (Pro)', 'multicurrency' => '✓ 50+',      'no_signup' => '✓ Public tool',   'best_for' => 'EU freelancers, small teams'],
+        ['name' => 'LeapInvoice',      'price' => 'Free (open source)', 'invoices' => 'Unlimited', 'vat_eu' => '✓ Native',       'nav_it' => '✓ Hungary NAV', 'multicurrency' => '✓ 50+',      'no_signup' => '✓ Public tool',   'best_for' => 'EU freelancers, small teams'],
         ['name' => 'QuickBooks',       'price' => 'From €12/mo',       'invoices' => 'Plan limits apply', 'vat_eu' => 'Partial',         'nav_it' => '✗',                     'multicurrency' => '✓ (paid tier)', 'no_signup' => '✗',                'best_for' => 'US small businesses'],
         ['name' => 'FreshBooks',       'price' => 'From €15/mo',       'invoices' => 'Client limits',    'vat_eu' => 'Partial',         'nav_it' => '✗',                     'multicurrency' => '✓',           'no_signup' => '✗',                'best_for' => 'Service freelancers'],
         ['name' => 'Xero',             'price' => 'From €15/mo',       'invoices' => 'Plan limits',      'vat_eu' => '✓',               'nav_it' => 'Partial',              'multicurrency' => '✓ (paid tier)', 'no_signup' => '✗',                'best_for' => 'Growing SMBs'],
@@ -36,9 +36,9 @@
             [
                 '@type' => 'FAQPage',
                 'mainEntity' => [
-                    ['@type' => 'Question', 'name' => 'What is the best invoice software for freelancers?', 'acceptedAnswer' => ['@type' => 'Answer', 'text' => 'For freelancers in Europe, LeapInvoice is one option to compare: it is free to start, handles EU VAT, and offers Hungary NAV Online Számla integration on Pro. For US-only freelancers, Wave is a solid free option.']],
+                    ['@type' => 'Question', 'name' => 'What is the best invoice software for freelancers?', 'acceptedAnswer' => ['@type' => 'Answer', 'text' => 'For freelancers in Europe, LeapInvoice is one option to compare: it is free and open source, handles EU VAT, and includes Hungary NAV Online Számla integration. For US-only freelancers, Wave is a solid free option.']],
                     ['@type' => 'Question', 'name' => 'Is there a truly free invoice software?', 'acceptedAnswer' => ['@type' => 'Answer', 'text' => 'Yes. LeapInvoice, Zoho Invoice and Wave (US/CA) all offer free tiers with unlimited invoices. LeapInvoice additionally offers a public invoice generator that requires no sign-up at all.']],
-                    ['@type' => 'Question', 'name' => 'Which invoice software supports multiple currencies?', 'acceptedAnswer' => ['@type' => 'Answer', 'text' => 'LeapInvoice supports 50+ currencies out of the box on the free plan. Xero and QuickBooks include multi-currency but usually only on paid tiers.']],
+                    ['@type' => 'Question', 'name' => 'Which invoice software supports multiple currencies?', 'acceptedAnswer' => ['@type' => 'Answer', 'text' => 'LeapInvoice supports 50+ currencies out of the box, free. Xero and QuickBooks include multi-currency but usually only on paid tiers.']],
                 ],
             ],
         ],
@@ -119,7 +119,7 @@
             </p>
             <ul class="mt-4 space-y-3 text-gray-700">
                 <li><strong>Real cost.</strong> Not the sticker price — the price once you need multi-currency, an extra user, or the "premium" tier that unlocks the feature you assumed came standard.</li>
-                <li><strong>Tax compliance out of the box.</strong> Check EU VAT, reverse charge, and any country-specific e-invoicing integration you need. LeapInvoice offers Hungary NAV Online Számla integration on Pro; verify support for other national systems before choosing.</li>
+                <li><strong>Tax compliance out of the box.</strong> Check EU VAT, reverse charge, and any country-specific e-invoicing integration you need. LeapInvoice includes Hungary NAV Online Számla integration; verify support for other national systems before choosing.</li>
                 <li><strong>Time to first invoice.</strong> Some tools take 20 minutes to onboard before you can send anything. A quick invoice generator wins for one-off jobs; a full app wins if you're invoicing weekly.</li>
                 <li><strong>What happens if you stop paying.</strong> Some vendors lock your data. Read the export policy before you commit — every serious tool should give you your invoices as PDF and CSV.</li>
             </ul>
@@ -131,7 +131,7 @@
             <div>
                 <h2 class="text-2xl font-bold text-gray-900 mb-3">LeapInvoice — best for EU freelancers who want the compliance handled</h2>
                 <p class="text-gray-700 leading-relaxed">
-                    Built for freelancers and small businesses invoicing across Europe. LeapInvoice provides EU VAT features and Hungary NAV Online Számla integration on Pro; the free plan does not include NAV submission. The free tier includes unlimited invoices, and Pro is €9/mo. See our <a href="{{ url('/best-invoice-software-in/hungary') }}" class="text-teal-600 underline">Hungary invoicing guide</a> or try the <a href="{{ route('public.invoices.create', ['locale' => $locale]) }}" class="text-teal-600 underline">public invoice generator</a> for one-off invoices — no account needed.
+                    Built for freelancers and small businesses invoicing across Europe. LeapInvoice provides EU VAT features and Hungary NAV Online Számla integration. It is free and open source, with unlimited invoices. See our <a href="{{ url('/best-invoice-software-in/hungary') }}" class="text-teal-600 underline">Hungary invoicing guide</a> or try the <a href="{{ route('public.invoices.create', ['locale' => $locale]) }}" class="text-teal-600 underline">public invoice generator</a> for one-off invoices — no account needed.
                 </p>
                 <p class="mt-2 text-sm text-gray-500">Best if you: freelance in Europe, need VAT compliance without wrestling settings, want to try before creating an account.</p>
             </div>
@@ -215,7 +215,7 @@
                 </div>
                 <div>
                     <h3 class="text-lg font-semibold text-gray-900">Which invoice software supports multi-currency?</h3>
-                    <p class="mt-2 text-gray-700 leading-relaxed">LeapInvoice includes 50+ currencies on the free plan. QuickBooks and Xero support it but usually only on higher-priced tiers.</p>
+                    <p class="mt-2 text-gray-700 leading-relaxed">LeapInvoice includes 50+ currencies at no cost. QuickBooks and Xero support it but usually only on higher-priced tiers.</p>
                 </div>
                 <div>
                     <h3 class="text-lg font-semibold text-gray-900">Do I need invoice software at all?</h3>

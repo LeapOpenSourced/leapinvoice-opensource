@@ -11,7 +11,6 @@ Alpine.data("expenseUploader", () => ({
     scanning: false,
     scanError: "",
     scanSuccess: "",
-    scanLimit: window.__expenseScanLimit || 0,
 
     handleSelect(event) {
         this.processFiles(event.target.files);
@@ -98,7 +97,6 @@ Alpine.data("expenseUploader", () => ({
             });
 
             this.scanSuccess = "Invoice scanned — please review the fields.";
-            this.scanLimit = data.new_scan_limit ?? this.scanLimit;
         } catch (e) {
             this.scanError = e.message || "Could not scan invoice.";
         } finally {

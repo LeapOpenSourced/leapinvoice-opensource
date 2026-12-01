@@ -11,7 +11,7 @@
                     </h1>
 
                     <p class="text-slate-500 mt-1">
-                        Platform-wide monitoring, analytics, subscriptions, migrations, and financial integrations.
+                        Platform-wide monitoring, analytics, migrations, and financial integrations.
                     </p>
                 </div>
 
@@ -31,7 +31,7 @@
                         </h2>
 
                         <p class="text-white/80 max-w-2xl">
-                            Monitoring subscriptions, invoices, migration jobs, currency sync, bank statement parsing,
+                            Monitoring invoices, migration jobs, currency sync, bank statement parsing,
                             and partner onboarding across all tenants.
                         </p>
                     </div>
@@ -94,41 +94,6 @@
 
                         <span class="text-slate-400">
                             {{$users_this_month}} This Month
-                        </span>
-                    </div>
-                </div>
-
-                {{-- Subscribers --}}
-                <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
-                    <div class="flex items-start justify-between mb-4">
-                        <div>
-                            <p class="text-sm text-slate-500">Subscribed Accounts</p>
-                            <h3 class="text-3xl font-bold text-slate-900 mt-2">
-                                {{ $subscribed_count }}
-                            </h3>
-                        </div>
-
-                        <div class="w-12 h-12 rounded-xl bg-emerald-100 flex items-center justify-center">
-                            <svg class="w-6 h-6 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M12 8c-1.657 0-3 1.567-3 3.5S10.343 15 12 15s3-1.567 3-3.5S13.657 8 12 8z">
-                                </path>
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M19.4 15a1.65 1.65 0 01.33 1.82l-.06.12a2 2 0 01-1.8 1.06H6.13a2 2 0 01-1.8-1.06l-.06-.12A1.65 1.65 0 014.6 15">
-                                </path>
-                            </svg>
-                        </div>
-                    </div>
-
-                    <div class="flex items-center justify-between text-sm">
-                        <span class="text-emerald-600 font-medium">
-                            {{  $subscribed_count > 0
-    ? round(($subscribed_this_month / $subscribed_count) * 100, 2)
-    : 0 }}% conversion
-                        </span>
-
-                        <span class="text-slate-400">
-                            {{ $subscribed_this_month }} This Month
                         </span>
                     </div>
                 </div>

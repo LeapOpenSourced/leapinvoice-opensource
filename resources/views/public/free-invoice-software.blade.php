@@ -27,8 +27,8 @@
             [
                 '@type' => 'FAQPage',
                 'mainEntity' => [
-                    ['@type' => 'Question', 'name' => 'Is LeapInvoice really free?', 'acceptedAnswer' => ['@type' => 'Answer', 'text' => 'Yes. The free plan includes unlimited invoices, unlimited clients, multi-currency and PDF export. There is no time limit and no credit card required.']],
-                    ['@type' => 'Question', 'name' => 'What is the catch with free invoice software?', 'acceptedAnswer' => ['@type' => 'Answer', 'text' => 'For LeapInvoice, there are no invoice or client caps on the free plan. Advanced features like recurring invoices, Hungary NAV Online Számla submission and multi-user access are on the €9/mo Pro plan.']],
+                    ['@type' => 'Question', 'name' => 'Is LeapInvoice really free?', 'acceptedAnswer' => ['@type' => 'Answer', 'text' => 'Yes. LeapInvoice is open source: unlimited invoices, unlimited clients, multi-currency and PDF export. There are no paid plans and no credit card.']],
+                    ['@type' => 'Question', 'name' => 'What is the catch with free invoice software?', 'acceptedAnswer' => ['@type' => 'Answer', 'text' => 'For LeapInvoice, there is none: no caps and no paid tier. Recurring invoices, Hungary NAV Online Számla submission and multi-user access are all included. AI receipt scanning uses your own Anthropic API key.']],
                     ['@type' => 'Question', 'name' => 'Is there truly free freeware invoice software with no sign-up?', 'acceptedAnswer' => ['@type' => 'Answer', 'text' => 'Yes — our public invoice generator lets you create and download a professional PDF invoice without creating an account at all.']],
                 ],
             ],
@@ -108,34 +108,8 @@
                 <li><strong>Watermarks or forced branding.</strong> Your invoice arrives at the client stamped with someone else's logo. Not professional.</li>
             </ul>
             <p class="mt-6 text-gray-700 leading-relaxed">
-                LeapInvoice's free plan has none of these. Unlimited invoices, unlimited clients, no vendor branding on your documents, no expiration date. We fund the free tier with the Pro upgrade (€9/mo for recurring invoices, real-time tax authority submission and multi-user access) — you never have to buy it.
+                LeapInvoice has none of these. Unlimited invoices, unlimited clients, no vendor branding on your documents, no expiration date. It is open source, and every feature is included.
             </p>
-        </div>
-    </section>
-
-    <section class="py-16 bg-white">
-        <div class="max-w-4xl mx-auto px-6">
-            <h2 class="text-3xl font-extrabold text-gray-900 mb-8">When to upgrade (and when not to)</h2>
-            <div class="grid md:grid-cols-2 gap-6">
-                <div class="p-6 border-2 border-teal-500 rounded-2xl bg-teal-50/40">
-                    <div class="text-xs font-bold uppercase tracking-wider text-teal-700 mb-2">Stay on free</div>
-                    <ul class="space-y-2 text-sm text-gray-700">
-                        <li>✓ You send occasional invoices</li>
-                        <li>✓ You're a solo freelancer</li>
-                        <li>✓ You don't need automation</li>
-                        <li>✓ You don't need NAV Online Számla submission from your invoicing app</li>
-                    </ul>
-                </div>
-                <div class="p-6 border border-gray-200 rounded-2xl bg-white">
-                    <div class="text-xs font-bold uppercase tracking-wider text-gray-600 mb-2">Upgrade to Pro (€9/mo)</div>
-                    <ul class="space-y-2 text-sm text-gray-700">
-                        <li>✓ You send the same invoice monthly (recurring)</li>
-                        <li>✓ You have team members who need access</li>
-                        <li>✓ You need Hungary NAV Online Számla submission</li>
-                        <li>✓ You want automated payment reminders</li>
-                    </ul>
-                </div>
-            </div>
         </div>
     </section>
 

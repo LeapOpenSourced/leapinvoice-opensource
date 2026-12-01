@@ -43,17 +43,12 @@ class AdminOverviewLiveWire extends Component
 
         $normal_users_count = User::where('is_partner', 0)->count();
         $partner_users_count = User::where('is_partner', 1)->count();
-        $subscribed_users = User::where('is_pro', 1)->count();
         $all_users = User::count();
 
         $users_this_month = User::whereBetween('created_at', [$thisMonthStart, $thisMonthEnd])->count();
 
         $partner_this_month = User::where('is_partner', 1)
             ->whereBetween('created_at', [$thisMonthStart, $thisMonthEnd])
-            ->count();
-
-        $subscribed_this_month = User::where('is_pro', 1)
-            ->whereBetween('updated_at', [$thisMonthStart, $thisMonthEnd])
             ->count();
 
         $bank_statement_count = BankStatementFile::where('parsed', 1)->count();
@@ -89,12 +84,10 @@ class AdminOverviewLiveWire extends Component
             'normal_count' => $normal_users_count,
             'partner_count' => $partner_users_count,
             'users_count' => $all_users,
-            'subscribed_count' => $subscribed_users,
 
             // monthly
             'users_this_month' => $users_this_month,
             'partner_this_month' => $partner_this_month,
-            'subscribed_this_month' => $subscribed_this_month,
             'statement_this_month' => $statement_this_month,
             'migrations' => $migrations,
             'statement_count' => $bank_statement_count,

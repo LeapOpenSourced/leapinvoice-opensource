@@ -12,12 +12,10 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\URL;
 use App\Support\Countries;
-use Laravel\Paddle\Billable;
 use Laravel\Passport\HasApiTokens;
 
 class User extends Authenticatable implements MustVerifyEmail
 {
-    use Billable;
     /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, Notifiable;
 
@@ -46,17 +44,9 @@ class User extends Authenticatable implements MustVerifyEmail
         'is_admin',
         'is_owner',
         'country',
-        'parsing_limit',
-        'parsing_limit_refresh',
         'economic_agreement_grant_token',
         'economic_expense_journal_number',
         'economic_expense_contra_account',
-        'is_pro',
-        'usage_limit',
-        'usage_refresh',
-        'subscription_starts_at',
-        'subscription_ends_at',
-        'subscription_status',
         'overdue_day_count',
         'is_partner',
         'tax_on',
@@ -68,8 +58,6 @@ class User extends Authenticatable implements MustVerifyEmail
         'google2fa_confirmed_at',
         'default_language',
         'slug',
-        'promo',
-        'scan_limit'
     ];
 
     /**
@@ -95,12 +83,7 @@ class User extends Authenticatable implements MustVerifyEmail
             'currencies' => 'array',
             'is_admin' => 'boolean',
             'is_owner' => 'boolean',
-            'parsing_limit_refresh' => 'datetime',
             'economic_agreement_grant_token' => 'encrypted',
-            'is_pro' => 'boolean',
-            'usage_refresh' => 'datetime',
-            'subscription_starts_at' => 'datetime',
-            'subscription_ends_at' => 'datetime',
             'tax_on' => 'boolean',
             'google2fa_enabled' => 'boolean',
             'google2fa_recovery_codes' => 'array',
@@ -229,15 +212,6 @@ class User extends Authenticatable implements MustVerifyEmail
         $id = Countries::idFor($iso2);
 
         return $id !== null && (int) $this->country === $id;
-    }
-
-    public function invoiceLimit()
-    {
-        if ($this->usage_limit <= 0) {
-            return false;
-        }
-
-        return $this->decrement('usage_limit');
     }
 
     public function pendingInvoiceRequests()

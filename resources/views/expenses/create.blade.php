@@ -37,8 +37,8 @@
                         class="space-y-6" x-data="expenseUploader()" x-ref="uploadForm" enctype="multipart/form-data">
                         @csrf
 
-                        @if (auth()->user()->is_pro)
-                            {{-- Pro users: auto-scan dropzone --}}
+                        @if (filled(config('services.claude.key')))
+                            {{-- AI scan dropzone (needs CLAUDE_KEY on the server) --}}
                             <div class="mb-6 rounded-lg border border-dashed border-teal-300 bg-teal-50 p-4">
                                 <div class="flex items-start justify-between gap-4">
                                     <div>
@@ -47,19 +47,6 @@
                                             Drop a JPG, PNG or PDF of a receipt / invoice. We'll pre-fill what we can — you review and complete the rest.
                                         </p>
 
-                                        <div class="mt-2 flex flex-wrap items-center gap-2">
-                                            <span id="scan_limit"
-                                                data-refresh-at="{{ auth()->user()->parsing_limit_refresh?->toIso8601String() }}"
-                                                class="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-xs font-medium text-teal-800 ring-1 ring-inset ring-teal-200">
-                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-teal-500" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                                </svg>
-                                                <span id="scan_limit_count" x-text="scanLimit"></span> scans left
-                                            </span>
-                                            <span class="text-xs text-teal-700">
-                                                Resets {{ auth()->user()->parsing_limit_refresh?->format('M j, g:i A') }}
-                                            </span>
-                                        </div>
                                     </div>
                                     <div x-show="scanning" class="text-xs text-teal-700">Scanning…</div>
                                 </div>
@@ -81,24 +68,6 @@
 
                                 <p x-show="scanSuccess" x-text="scanSuccess" class="mt-2 text-xs text-green-700"></p>
                                 <p x-show="scanError" x-text="scanError" class="mt-2 text-xs text-red-700"></p>
-                            </div>
-                        @else
-                            {{-- Free users: upsell note instead of the scanner --}}
-                            <div class="mb-6 flex items-start gap-3 rounded-lg border border-dashed border-gray-300 bg-gray-50 p-4">
-                                <div class="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-teal-100 text-teal-700">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456z" />
-                                    </svg>
-                                </div>
-                                <div>
-                                    <p class="text-sm font-medium text-gray-800">Auto-fill from invoice scans is a Pro feature</p>
-                                    <p class="text-xs text-gray-500 mt-1">
-                                        Upgrade to Pro to drop in a receipt or invoice and have the amount, date, and details pre-filled automatically.
-                                    </p>
-                                    <a href="{{ route('billing.plans') }}" class="mt-2 inline-flex items-center text-xs font-semibold text-teal-700 hover:text-teal-900">
-                                        Upgrade to Pro →
-                                    </a>
-                                </div>
                             </div>
                         @endif
 
@@ -273,7 +242,6 @@
 
     <script>
         window.__expenseScanUrl = @json(route('expenses.scan', ['locale' => app()->getLocale()]));
-        window.__expenseScanLimit = @json(auth()->user()->scan_limit);
 
         const recurringSelect = document.getElementById('recurring');
         const recurringCustom = document.getElementById('recurring-custom');

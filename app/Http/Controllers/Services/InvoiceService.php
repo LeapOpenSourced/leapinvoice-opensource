@@ -203,11 +203,6 @@ class InvoiceService implements InvoiceContract
                 $navService->saveToNav($payload, $items);
 
             }
-            // decrement on success
-            if (! $user->is_pro && ! $user->is_admin) {
-                $user->decrement('usage_limit');
-            }
-
             if (! empty($inputs['recurring'])) {
                 switch ($inputs['recurring_type']) {
                     case RecurringFrequency::DAILY->value:
@@ -359,10 +354,6 @@ class InvoiceService implements InvoiceContract
                 return ['success' => 0,
                     'msg' => 'Draft invoice created in e-conomic (booking failed: '.($bookResponse->json('message') ?? $bookResponse->status()).').'];
             }
-        }
-
-        if (! $user->is_pro && ! $user->is_admin) {
-            $user->decrement('usage_limit');
         }
 
         return ['success' => 1, 'msg' => __('invoice.success_created')];

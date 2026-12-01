@@ -87,5 +87,6 @@ return [
     'recurring_cleared' => 'Recurring invoice cleared',
     'please_create_customer' => 'Please create a customer to proceed onboarding.',
     'please_create_payment_mode' => 'Please create a payment mode to proceed onboarding.',
+    'ai_not_configured' => 'AI parsing is not set up on this server. Ask your administrator to add an Anthropic API key (CLAUDE_KEY).',
 
 ];

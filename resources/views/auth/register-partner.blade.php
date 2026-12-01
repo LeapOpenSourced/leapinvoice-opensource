@@ -68,7 +68,6 @@
 
                     @csrf
                     @method("POST")
-                    <input type="hidden" name="promo" value="{{ request()->query('promo') ?? '' }}">
                     <input type="hidden" name="account_type" value="partner">
 
                     <div x-show="loading" x-transition.opacity x-cloak

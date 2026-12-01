@@ -1,19 +1,9 @@
 @php
     $user = auth()->user();
 
-    $isPro = $user->is_pro;
-    $is_cancelling = $user->subscription_ends_at != null;
-
 @endphp
 
 <div class="flex flex-col mb-8 hidden lg:flex gap-2">
-
-    {{-- 🔔 Cancellation notice --}}
-    @if ($is_cancelling)
-        <div class="text-xs text-orange-500 font-medium">
-            {{ __('nav.auto_cancels_on') }} {{ \Carbon\Carbon::parse($user->subscription_ends_at)->format('F d, Y') }}
-        </div>
-    @endif
 
     <div class="flex items-center gap-3">
 
@@ -28,15 +18,6 @@
         <div class="flex flex-col leading-tight">
             <h1 class="text-lg font-semibold">LeapInvoice</h1>
 
-            @if ($isPro)
-                <span class="text-xs font-semibold text-teal-400">
-                    {{ __('nav.pro_plan') }}
-                </span>
-            @else
-                <span class="text-xs text-slate-400">
-                    {{ __('nav.free_plan') }}
-                </span>
-            @endif
 
 
         </div>
@@ -65,25 +46,6 @@
         </div>
     @endif
 </div>
-@if (!($isPro ?? false) && !auth()->user()->is_partner)
-    <div
-        class="mb-4 p-3 rounded-xl bg-gradient-to-r from-yellow-500/20 to-orange-500/20 border border-yellow-500/30 text-yellow-200">
-
-        <div class="text-sm font-semibold mb-1">
-            {{ __('nav.upgrade_pro') }}
-        </div>
-
-        <div class="text-xs text-yellow-100/80 mb-3">
-            {{ __('nav.pro_desc') }}
-        </div>
-
-        <a href="{{ route('billing.plans') }}"
-            class="inline-flex items-center justify-center w-full px-3 py-2 text-sm font-semibold bg-yellow-500 text-black rounded-lg hover:bg-yellow-400 transition">
-            {{ __('nav.upgrade_now') }}
-        </a>
-
-    </div>
-@endif
 <nav class="space-y-1">
     <div class=" w-100 text-gray-700 mb-2">
         <x-locale-switcher style="sidebar" />
@@ -239,14 +201,9 @@
             {{ __('nav.templates') }}
         </a>
 
-        @if ($isPro || $user->super_admin)
             <a href="{{ route('bank_statements.index', ['locale' => app()->getLocale()]) }}"
                 class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-slate-800 transition
                                                                                                                                                                                                                                                                                                                                                                                                                        {{ request()->routeIs('bank_statements.*') ? 'bg-slate-800 text-teal-400' : 'text-slate-300' }}">
-            @else
-                <div
-                    class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-500 cursor-not-allowed opacity-50">
-        @endif
 
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
             stroke="currentColor" class="size-6">
@@ -256,11 +213,7 @@
 
         {{ __('nav.bank_statements') }}
 
-        @if ($isPro || $user->super_admin)
-            </a>
-        @else
-            </div>
-        @endif
+        </a>
     @else
         <a href="{{ route('clients.index', ['locale' => app()->getLocale()]) }}"
             class="flex items-center gap-3 px-3 py-2.5 rounded-lg  hover:bg-slate-800 transition

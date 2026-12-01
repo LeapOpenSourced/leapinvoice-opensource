@@ -42,27 +42,11 @@
                 {{ __('Turn receipts and invoices into expenses, automatically.') }}
             </p>
 
-            <!-- Usage card -->
-            @php
-                $limit = auth()->user()->parsing_limit;
-                $daysLeft = (int) now()->diffInDays(auth()->user()->parsing_limit_refresh);
-            @endphp
-            <div class="flex items-center gap-4 mt-3 text-sm bg-white border border-slate-200 pl-4 pr-5 py-2.5 rounded-xl w-fit shadow-sm">
-                <div class="flex items-center gap-2 text-slate-700">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"
-                              d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                    <span>
-                        <span class="font-semibold text-slate-900">{{ $limit }}</span>
-                        {{ Str::plural(__('upload'), $limit) }} {{ __('left this month') }}
-                    </span>
+            @if (blank(config('services.claude.key')))
+                <div class="mt-3 text-sm bg-amber-50 border border-amber-200 text-amber-800 px-4 py-2.5 rounded-xl w-fit">
+                    {{ __('http_messages.ai_not_configured') }}
                 </div>
-                <div class="h-4 w-px bg-slate-200"></div>
-                <span class="text-slate-500">
-                    {{ __('Renews in') }} {{ $daysLeft }} {{ Str::plural(__('day'), $daysLeft) }}
-                </span>
-            </div>
+            @endif
         </div>
 
         <button @click="showUpload = true"

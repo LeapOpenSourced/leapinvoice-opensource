@@ -54,18 +54,6 @@ return [
         'client_secret' => env('GOOGLE_CLIENT_SECRET'),
         'redirect' => env('GOOGLE_REDIRECT_URI'),
     ],
-    'stripe' => [
-        'monthly' => env('STRIPE_PRICE_MONTHLY'),
-        'yearly' => env('STRIPE_PRICE_YEARLY'),
-    ],
-
-    'paddle' => [
-        'enabled' => env('PADDLE_ENABLED', false),
-        'environment' => env('PADDLE_ENVIRONMENT', 'sandbox'),
-        'monthly_checkout_id' => env('PADDLE_MONTHLY_CHECKOUT_ID'),
-        'yearly_checkout_id' => env('PADDLE_YEARLY_CHECKOUT_ID'),
-    ],
-
     'economic' => [
         'app_secret_token' => env('ECONOMIC_APP_SECRET_TOKEN'),
         'public_token' => env('ECONOMIC_APP_PUBLIC_TOKEN'),

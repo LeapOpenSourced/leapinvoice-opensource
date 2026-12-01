@@ -14,7 +14,6 @@
         "bacon/bacon-qr-code": "^3.1",
         "bugsnag/bugsnag-laravel": "^2.29",
         "intervention/image": "^4.3",
-        "laravel/cashier-paddle": "^2.8",
         "laravel/framework": "^12.0",
         "laravel/passport": "^12.4",
         "laravel/sanctum": "^4.0",

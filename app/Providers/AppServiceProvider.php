@@ -25,10 +25,8 @@ use App\Services\SupportService;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
-use Laravel\Paddle\Cashier;
 use Laravel\Passport\Passport;
 
-use App\Models\PaddleCustomer;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -62,7 +60,6 @@ class AppServiceProvider extends ServiceProvider
         Passport::enablePasswordGrant();
         Passport::enableImplicitGrant();
 
-        Cashier::$customerModel = PaddleCustomer::class;
 
         // Passport::loadKeysFrom(__DIR__.'/../secrets/oauth');
         User::observe(UserObserver::class);

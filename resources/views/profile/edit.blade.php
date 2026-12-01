@@ -219,19 +219,6 @@
                             </button>
                             @endif
 
-                            <div class="my-2 border-t border-slate-100"></div>
-
-                            <button @click="active = 'subscription'"
-                                :class="active === 'subscription' ? 'bg-emerald-50 text-emerald-700 font-semibold' :
-                                    'text-emerald-600 hover:bg-emerald-50'"
-                                class="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm transition">
-                                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor"
-                                    viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
-                                </svg>
-                                Subscription
-                            </button>
                         @endif
 
                         <button @click="active = 'danger'"
@@ -259,7 +246,6 @@
                             (!auth()->user()->is_partner ? ['tax', 'Tax & Categories'] : null),
                             ['team', 'Team'],
                             (auth()->user()->isDenmark() && !auth()->user()->is_partner ? ['economic', 'E-conomic'] : null),
-                            (!auth()->user()->is_partner ? ['subscription', 'Subscription'] : null),
                             ['danger', 'Danger Zone'],
                         ]) as [$key, $label])
                             <button @click="active = '{{ $key }}'"
@@ -498,19 +484,6 @@
                                 @include('profile.partials.token-generate-form')
                             </div>
                         </div>
-
-                    {{-- SUBSCRIPTION --}}
-                    @if (!auth()->user()->is_partner)
-                        <div x-show="active === 'subscription'" x-cloak>
-                            <div class="mb-6">
-                                <h2 class="text-lg font-semibold text-emerald-800">Subscription</h2>
-                                <p class="text-sm text-slate-500">Manage your plan and billing.</p>
-                            </div>
-                            <div class="rounded-2xl border border-emerald-100 bg-white p-6 shadow-sm">
-                                @include('profile.partials.cancel-subscription-form')
-                            </div>
-                        </div>
-                    @endif
 
                     {{-- DANGER ZONE --}}
                     <div x-show="active === 'danger'" x-cloak>

@@ -62,7 +62,6 @@ class RegisteredUserController extends Controller
             'business_phone' => ['nullable', 'string', 'max:255'],
             'identification' => ['nullable  ', 'string', 'max:255'],
             'country' => ['required', 'integer'],
-            'promo' => ['nullable', 'string', 'max:255'],
             'company_logo' => ['nullable', 'image', 'max:2048'], // optional, max 2MB
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
@@ -81,13 +80,6 @@ class RegisteredUserController extends Controller
 
         $partner = $request->account_type == 'partner';
 
-        $valid_promos = ['PRO1USD3MO', 'LIFETIME99']; // Example valid promo codes
-
-        $promo = $request->promo ?? null;
-        if ($promo && !in_array($promo, $valid_promos)) {
-            $promo = null;
-        }
-
         $user = User::create([
             'name' => $request->name,
             'business_name' => $request->business_name ?? $request->name,
@@ -104,7 +96,6 @@ class RegisteredUserController extends Controller
             'identification' => $request->identification,
             'company_logo' => $companyLogoPath ?? '',
             'country' => $request->country,
-            'promo' => $promo,
             'currencies' => [''],
             'is_admin' => false,
             'is_owner' => true,

@@ -360,11 +360,6 @@ class InvoiceController extends Controller
                 $this->navService->saveToNav($payload, $items);
 
             }
-            // decrement on success
-            if (! $user->is_pro && ! $user->is_admin) {
-                $user->decrement('usage_limit');
-            }
-
             if (! empty($validated['recurring'])) {
                 switch ($validated['recurring_type']) {
                     case RecurringFrequency::DAILY->value:
@@ -529,10 +524,6 @@ class InvoiceController extends Controller
                     ->route('invoices.index', ['locale' => app()->getLocale()])
                     ->with('status', 'Draft invoice created in e-conomic (booking failed: '.($bookResponse->json('message') ?? $bookResponse->status()).').');
             }
-        }
-
-        if (! $user->is_pro && ! $user->is_admin) {
-            $user->decrement('usage_limit');
         }
 
         return redirect()
@@ -1779,19 +1770,9 @@ class InvoiceController extends Controller
                 $this->navService->saveToNav($payload, $items);
 
             }
-            // decrement on success
-            if (! $user->is_pro && ! $user->is_admin) {
-                $user->decrement('usage_limit');
-            }
-
         }
 
         if ($newInvoice) {
-            // decrement on success
-            if (! $user->is_pro && ! $user->is_admin) {
-                $user->decrement('usage_limit');
-            }
-
             return redirect()
                 ->route('invoices.index', ['locale' => app()->getLocale()])
                 ->with('status', __('http_messages.invoice_duplicated_success'));

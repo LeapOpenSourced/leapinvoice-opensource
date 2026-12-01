@@ -26,11 +26,6 @@ class ContentController extends Controller
         return view('public.privacy-policy',['content' => $this->parse($path, includeBody: true)]);
     }
 
-    public function pricing(Request $request, $locale = null){
-          
-        return view('public.pricing');
-    }
-
 
 
      private function parse(string $path, bool $includeBody): array

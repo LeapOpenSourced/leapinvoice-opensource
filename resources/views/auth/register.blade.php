@@ -71,7 +71,6 @@
 
                     @csrf
                     @method("POST")
-                    <input type="hidden" name="promo" value="{{ request()->query('promo') ?? '' }}">
                     <input type="hidden" name="account_type" value="normal">
                     <input type="hidden" name="business_name" value="{{ old('business_name', old('name', '')) }}">
 

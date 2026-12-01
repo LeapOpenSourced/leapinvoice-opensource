@@ -140,7 +140,7 @@
                     ['Do you handle exchange rates automatically?', 'Yes. Every invoice records the exchange rate on the invoice date, so your bookkeeping stays clean and your tax authority is happy.'],
                     ['Can I invoice in a different currency for each client?', 'Yes — set a preferred currency per client, or override per invoice.'],
                     ['Does it work for EU reverse-charge VAT?', 'Yes. Reverse-charge invoices, non-EU zero-rated invoices, and country-specific tax fields are all supported.'],
-                    ['Is there a free plan?', 'Yes. Free to start, no card required. Upgrade only if you need higher volume or advanced features.'],
+                    ['Is it free?', 'Yes. LeapInvoice is free and open source, with no paid tiers.'],
                     ['I just need one quick multi-currency invoice — can I skip signup?', 'Yes — use the <a href="' . route('public.invoices.create', ['locale' => $locale]) . '" class="text-teal-600 underline">free invoice generator</a>. No account needed.'],
                 ] as [$q, $a])
                     <div>

@@ -225,8 +225,6 @@
                     class="text-sm font-medium text-gray-600 hover:text-teal-600 transition">{{ __('welcome.nav_features') }}</a>
                 <a href="#how-it-works"
                     class="text-sm font-medium text-gray-600 hover:text-teal-600 transition">{{ __('welcome.nav_how_it_works') }}</a>
-                <a href="#pricing"
-                    class="text-sm font-medium text-gray-600 hover:text-teal-600 transition">{{ __('welcome.nav_pricing') }}</a>
             </div>
 
             <div class="flex items-center gap-3">
@@ -282,8 +280,6 @@
                     class="block py-2 text-gray-600 hover:text-teal-600 font-medium">{{ __('welcome.nav_features') }}</a>
                 <a href="#how-it-works" @click="mobileMenu = false"
                     class="block py-2 text-gray-600 hover:text-teal-600 font-medium">{{ __('welcome.nav_how_it_works') }}</a>
-                <a href="#pricing" @click="mobileMenu = false"
-                    class="block py-2 text-gray-600 hover:text-teal-600 font-medium">{{ __('welcome.nav_pricing') }}</a>
                 <hr class="border-gray-200">
                 @auth
                     <a href="{{ route('dashboard', ['locale' => app()->getLocale()]) }}"
@@ -751,140 +747,6 @@
     </div>
 </section>
 
-    {{-- Pricing Teaser --}}
-    <section id="pricing" class="py-20 lg:py-28 bg-gray-50/50" aria-labelledby="pricing-heading">
-        <div class="max-w-4xl mx-auto px-6">
-            <div class="text-center max-w-2xl mx-auto mb-12" data-aos="fade-up">
-                <h2 id="pricing-heading" class="text-3xl sm:text-4xl font-extrabold text-gray-900">
-                    {{ __('welcome.pricing_title') }}
-                </h2>
-                <p class="mt-4 text-lg text-gray-600">
-                    {{ __('welcome.pricing_subtitle') }}
-                </p>
-            </div>
-
-            <div class="bg-white rounded-3xl border border-gray-100 shadow-sm overflow-hidden" data-aos="fade-up"
-                data-aos-delay="100">
-                <div class="grid md:grid-cols-2">
-                    {{-- Free plan --}}
-                    <div class="p-8 lg:p-10">
-                        <div class="text-sm font-semibold text-teal-600 uppercase tracking-wider mb-2">
-                            {{ __('welcome.plan_free_label') }}
-                        </div>
-                        <div class="flex items-baseline gap-1 mb-4">
-                            <span class="text-5xl font-extrabold text-gray-900">€0</span>
-                            <span class="text-gray-500">/{{ __('welcome.plan_month') }}</span>
-                        </div>
-                        <p class="text-gray-600 mb-6">{{ __('welcome.plan_free_desc') }}</p>
-                        <ul class="space-y-3 mb-8">
-                            <li class="flex items-center gap-2 text-sm text-gray-600">
-                                <svg class="w-5 h-5 text-teal-500 shrink-0" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
-                                    <path fill-rule="evenodd"
-                                        d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-                                        clip-rule="evenodd" />
-                                </svg>
-                                {{ __('welcome.plan_free_f1') }}
-                            </li>
-                            <li class="flex items-center gap-2 text-sm text-gray-600">
-                                <svg class="w-5 h-5 text-teal-500 shrink-0" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
-                                    <path fill-rule="evenodd"
-                                        d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-                                        clip-rule="evenodd" />
-                                </svg>
-                                {{ __('welcome.plan_free_f2') }}
-                            </li>
-                            <li class="flex items-center gap-2 text-sm text-gray-600">
-                                <svg class="w-5 h-5 text-teal-500 shrink-0" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
-                                    <path fill-rule="evenodd"
-                                        d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-                                        clip-rule="evenodd" />
-                                </svg>
-                                {{ __('welcome.plan_free_f3') }}
-                            </li>
-                            <li class="flex items-center gap-2 text-sm text-gray-600">
-                                <svg class="w-5 h-5 text-teal-500 shrink-0" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
-                                    <path fill-rule="evenodd"
-                                        d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-                                        clip-rule="evenodd" />
-                                </svg>
-                                {{ __('welcome.plan_free_f4') }}
-                            </li>
-                        </ul>
-                        @guest
-                            <a href="{{ route('register', ['locale' => app()->getLocale()]) }}"
-                                class="block w-full text-center px-6 py-3 bg-teal-600 hover:bg-teal-700 text-white rounded-xl font-semibold transition hover:-translate-y-0.5 shadow-sm">
-                                {{ __('welcome.get_started') }}
-                            </a>
-                        @endguest
-                    </div>
-
-                    {{-- Pro plan --}}
-                    <div class="p-8 lg:p-10 bg-gradient-to-br from-teal-600 to-teal-700 text-white relative">
-                        <div
-                            class="absolute top-4 right-4 px-3 py-1 bg-white/20 rounded-full text-xs font-semibold backdrop-blur-sm">
-                            {{ __('welcome.plan_popular') }}
-                        </div>
-                        <div class="text-sm font-semibold text-teal-200 uppercase tracking-wider mb-2">
-                            {{ __('welcome.plan_pro_label') }}
-                        </div>
-                        <div class="flex items-baseline gap-1 mb-4">
-                            <span class="text-5xl font-extrabold">€9</span>
-                            <span class="text-teal-200">/{{ __('welcome.plan_month') }}</span>
-                        </div>
-                        <p class="text-teal-100 mb-6">{{ __('welcome.plan_pro_desc') }}</p>
-                        <ul class="space-y-3 mb-8">
-                            <li class="flex items-center gap-2 text-sm text-teal-50">
-                                <svg class="w-5 h-5 text-teal-300 shrink-0" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
-                                    <path fill-rule="evenodd"
-                                        d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-                                        clip-rule="evenodd" />
-                                </svg>
-                                {{ __('welcome.plan_pro_f1') }}
-                            </li>
-                            <li class="flex items-center gap-2 text-sm text-teal-50">
-                                <svg class="w-5 h-5 text-teal-300 shrink-0" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
-                                    <path fill-rule="evenodd"
-                                        d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-                                        clip-rule="evenodd" />
-                                </svg>
-                                {{ __('welcome.plan_pro_f2') }}
-                            </li>
-                            <li class="flex items-center gap-2 text-sm text-teal-50">
-                                <svg class="w-5 h-5 text-teal-300 shrink-0" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
-                                    <path fill-rule="evenodd"
-                                        d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-                                        clip-rule="evenodd" />
-                                </svg>
-                                {{ __('welcome.plan_pro_f3') }}
-                            </li>
-                            <li class="flex items-center gap-2 text-sm text-teal-50">
-                                <svg class="w-5 h-5 text-teal-300 shrink-0" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
-                                    <path fill-rule="evenodd"
-                                        d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-                                        clip-rule="evenodd" />
-                                </svg>
-                                {{ __('welcome.plan_pro_f4') }}
-                            </li>
-                            <li class="flex items-center gap-2 text-sm text-teal-50">
-                                <svg class="w-5 h-5 text-teal-300 shrink-0" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
-                                    <path fill-rule="evenodd"
-                                        d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-                                        clip-rule="evenodd" />
-                                </svg>
-                                {{ __('welcome.plan_pro_f5') }}
-                            </li>
-                        </ul>
-                        @guest
-                            <a href="{{ route('register', ['locale' => app()->getLocale()]) }}"
-                                class="block w-full text-center px-6 py-3 bg-white text-teal-700 hover:bg-teal-50 rounded-xl font-semibold transition hover:-translate-y-0.5 shadow-sm">
-                                {{ __('welcome.plan_pro_cta') }}
-                            </a>
-                        @endguest
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
 
     {{-- Final CTA --}}
     <section class="py-20 lg:py-28" aria-label="{{ __('welcome.cta_title') }}">
@@ -942,8 +804,6 @@
                     <ul class="space-y-2 text-sm">
                         <li><a href="#features"
                                 class="hover:text-teal-400 transition">{{ __('welcome.nav_features') }}</a></li>
-                        <li><a href="#pricing"
-                                class="hover:text-teal-400 transition">{{ __('welcome.nav_pricing') }}</a></li>
                         <li><a href="#how-it-works"
                                 class="hover:text-teal-400 transition">{{ __('welcome.nav_how_it_works') }}</a></li>
                         <li><a href="{{ url('/' . app()->getLocale() . '/best-invoice-software') }}"

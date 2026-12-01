@@ -34,15 +34,6 @@
                         </h3>
 
 
-                        @if($targetUser->is_pro)
-                            <span
-                                class="inline-flex items-center gap-1 rounded-full bg-white/20 px-2.5 py-1 text-[11px] font-semibold leading-none backdrop-blur">
-
-                                <span class="h-2 w-2 rounded-full bg-emerald-300 animate-pulse"></span>
-
-                                {{ __('clients.pro') }}
-                            </span>
-                        @endif
                     </div>
 
                     <!-- Subtitle -->

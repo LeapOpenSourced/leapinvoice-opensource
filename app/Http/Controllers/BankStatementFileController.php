@@ -130,7 +130,7 @@ class BankStatementFileController extends Controller
         if ($result === 0) {
             return redirect()
                 ->route('bank_statements.index', ['locale' => app()->getLocale(), 'bankStatementFile' => $bankStatementFile->id])
-                ->with('error', __('bank_expense.parse_limit_reached').' '.Carbon::parse($user->parsing_limit_refresh)->diffForHumans());
+                ->with('error', __('http_messages.ai_not_configured'));
         }
 
         if ($result === 2) {

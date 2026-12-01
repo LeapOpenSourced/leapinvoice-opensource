@@ -13,8 +13,6 @@ class SitemapController extends Controller
             '/login',
             '/register',
             '/generate-invoice', 
-            '/lifetime-deal',
-            '/pro-1-dollar-3-months',
             '/invoice-generator',
             '/best-invoice-software',
             '/free-invoice-software',
@@ -23,7 +21,6 @@ class SitemapController extends Controller
             '/late-payment-interest-calculator',
             '/terms-of-services',
             '/privacy-policy',
-            '/pricing',
             '/freelance-hourly-rate-calculator',
         ];
 

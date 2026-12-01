@@ -32,7 +32,7 @@ class ParseToExpense implements ShouldQueue
     {
         $user = User::find($this->userId);
 
-        if (! $user || $user->parsing_limit === 0) {
+        if (! $user || blank(config('services.claude.key'))) {
             return;
         }
 
@@ -108,10 +108,6 @@ class ParseToExpense implements ShouldQueue
             $fileExpense->update([
                 'parsed' => true,
                 'parsing' => 0,
-            ]);
-
-            $user->update([
-                'parsing_limit' => max(0, $user->parsing_limit - 1),
             ]);
 
         } catch (Throwable $e) {

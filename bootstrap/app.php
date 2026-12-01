@@ -25,10 +25,6 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->validateCsrfTokens(except: [
-            'billing/paddle-webhook',
-            'paddle/*',
-        ]);
         $middleware->appendToGroup('web', TrackPageView::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

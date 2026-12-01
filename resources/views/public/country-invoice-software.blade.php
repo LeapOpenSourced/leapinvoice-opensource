@@ -72,13 +72,13 @@
                     <div class="p-5 bg-gray-50 rounded-2xl border border-gray-100">
                         <h3 class="font-bold text-gray-900 mb-2">NAV reporting</h3>
                         <p class="text-sm text-gray-600 leading-relaxed">
-                            The NAV Online Számla integration is available on Pro, not on the free plan. Connect and configure your NAV account before relying on reporting from the app.
+                            The NAV Online Számla integration is included. Connect and configure your NAV account before relying on reporting from the app.
                         </p>
                     </div>
                     <div class="p-5 bg-gray-50 rounded-2xl border border-gray-100">
                         <h3 class="font-bold text-gray-900 mb-2">Free plan</h3>
                         <p class="text-sm text-gray-600 leading-relaxed">
-                            Create invoices, manage clients, export PDFs, and use supported currencies without a paid subscription. The free plan does not include NAV submission.
+                            Create invoices, manage clients, export PDFs, and use supported currencies. Everything is free and open source, including NAV submission.
                         </p>
                     </div>
                     <div class="p-5 bg-gray-50 rounded-2xl border border-gray-100">
@@ -99,9 +99,7 @@
         <div class="max-w-4xl mx-auto px-6">
             <h2 class="text-3xl font-extrabold text-gray-900 mb-6">Where LeapInvoice fits</h2>
             <p class="text-gray-700 leading-relaxed">
-                LeapInvoice provides web-based invoicing with PDF export, multi-currency support, and a free plan. The free plan is intended for businesses that want to create and manage invoices without starting with a paid subscription. Features and integrations can vary by plan, so review the current
-                <a href="{{ url('/en/pricing') }}" class="text-teal-700 underline">pricing details</a>
-                before choosing.
+                LeapInvoice is free, open-source, web-based invoicing with PDF export and multi-currency support. Every feature is included; there are no paid plans.
             </p>
             <p class="mt-4 text-gray-700 leading-relaxed">
                 If you need to get a single invoice out quickly, use the

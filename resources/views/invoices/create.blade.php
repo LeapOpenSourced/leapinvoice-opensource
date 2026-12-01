@@ -19,52 +19,6 @@
         <div class="max-w-4xl mx-auto sm:px-6 lg:px-8">
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="p-6 text-gray-900">
-                    @if (!auth()->user()->is_pro)
-                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-
-                            <!-- Usage Left -->
-                            <div class="flex items-center gap-3">
-                                <div class="bg-indigo-100 text-indigo-600 p-2 rounded-lg">
-                                    <!-- icon -->
-                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
-                                        stroke-width="1.5" stroke="currentColor" class="size-6">
-                                        <path stroke-linecap="round" stroke-linejoin="round"
-                                            d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z" />
-                                    </svg>
-
-                                </div>
-
-                                <div class="text-sm text-gray-700">
-                                    @php
-                                        $count = auth()->user()->usage_limit;
-
-                                        $numberWords = [
-                                            0 => 'No',
-                                            1 => 'One',
-                                            2 => 'Two',
-                                            3 => 'Three',
-                                            4 => 'Four',
-                                            5 => 'Five',
-                                        ];
-
-                                        $countText = $numberWords[$count] ?? $count;
-                                    @endphp
-
-                                    <span class="font-bold text-indigo-600">
-                                        {{ $countText }}
-                                    </span>
-
-                                    <span class="font-semibold text-gray-900">
-                                        {{ Str::plural('invoice', $count) }}
-                                        {{ __('invoice_create.invoice_left') }}
-                                    </span>
-                                </div>
-                            </div>
-
-
-
-                        </div>
-                    @endif
 
                     @if (session('status'))
                         <div class="mb-4 text-sm text-green-700">

@@ -434,60 +434,10 @@ class ProfileController extends Controller
         $user->onboarding_completed = 0;
         $user->currencies = [];
 
-        if ($user->is_admin) {
-            $user->parsing_limit = 10;
-        }
-
         $user->save();
 
         return Redirect::route('profile.edit', ['locale' => app()->getLocale()])
             ->with('status', 'profile.account_reset_success')->with('reset_success', 'success');
-    }
-
-    public function cancelSubscription(Request $request, $locale)
-    {
-        $user = $request->user();
-        $subscription = $user?->subscription('monthly') ?? $user?->subscription('yearly') ?? $user?->subscription('default');
-
-        if (! $subscription) {
-            return back()->with('error', 'No active subscription found.');
-        }
-
-        $subscription->cancel();
-
-        if ($user) {
-            $user->forceFill([
-                // Paddle cancel() defaults to cancel at period end; keep access until ends_at.
-                'is_pro' => true,
-                'subscription_status' => 'canceling',
-                'subscription_ends_at' => $subscription->fresh()->ends_at,
-            ])->save();
-        }
-
-        return back()->with('success', __('http_messages.subscription_canceled_at_period_end'));
-    }
-
-    public function resumeSubscription(Request $request)
-    {
-        $user = $request->user();
-        $subscription = $user?->subscription('monthly') ?? $user?->subscription('yearly') ?? $user?->subscription('default');
-
-        if ($subscription) {
-            if ($subscription->paused() || $subscription->onPausedGracePeriod()) {
-                $subscription->resume();
-            } elseif ($subscription->onGracePeriod()) {
-                $subscription->stopCancelation();
-            }
-        }
-
-        if ($user) {
-            $user->forceFill([
-                'is_pro' => true,
-                'subscription_status' => 'active',
-            ])->save();
-        }
-
-        return back();
     }
 
     private function canManageCompanyUsers(User $user): bool

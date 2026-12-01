@@ -205,16 +205,8 @@ class ExpenseController extends Controller
         ]);
 
         $user = Auth::user();
-        if ($user->scan_limit <= 0) {
-            return response()->json([
-                'error' => 'Scan limit reached. Please wait until '.$user->parsing_limit_refresh->format('F j, Y \a\t g:i A'),
-            ], 405);
-        }
-
-        if(!$user->is_pro) {
-            return response()->json([
-                'error' => 'Scan feature is only available for Pro users. Please upgrade to Pro to use this feature.',
-            ], 403);
+        if (blank(config('services.claude.key'))) {
+            return response()->json(['error' => __('http_messages.ai_not_configured')], 503);
         }
 
         $parsed = $this->expenseService->parseInvoiceWithClaude($request->file('file'));
@@ -233,9 +225,6 @@ class ExpenseController extends Controller
             $currencyId = $row->id ?? null;
         }
 
-        $user->scan_limit = max(0, $user->scan_limit - 1);
-        $user->save();
-
         return response()->json([
             'expense_name' => (string) ($parsed['expense_name'] ?? ''),
             'amount' => is_numeric($parsed['amount'] ?? null) ? (float) $parsed['amount'] : null,
@@ -244,7 +233,6 @@ class ExpenseController extends Controller
             'currency_id' => $currencyId,
             'reference_no' => (string) ($parsed['reference_no'] ?? ''),
             'note' => (string) ($parsed['note'] ?? ''),
-            'new_scan_limit' => $user->scan_limit,
         ]);
     }
 

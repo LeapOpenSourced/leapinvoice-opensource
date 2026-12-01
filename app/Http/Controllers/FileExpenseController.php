@@ -139,7 +139,7 @@ public function __construct(ExpenseService $expenseService) {
         if ($result === 0) {
             return redirect()
                 ->route('file_expenses.index', ['locale' => app()->getLocale(), 'fileExpense' => $fileExpense->id])
-                ->with('error', __('Parse Limit Reached').' '.Carbon::parse($user->parsing_limit_refresh)->diffForHumans());
+                ->with('error', __('http_messages.ai_not_configured'));
         }
 
         if ($result === 2) {
