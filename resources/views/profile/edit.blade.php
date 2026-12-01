@@ -179,6 +179,7 @@
                         </button>
 
 
+                        @if (\App\Support\Features::oauthServer())
                         <button @click="active = 'mcp'"
                             :class="active === 'mcp' ? 'bg-slate-100 text-slate-900 font-semibold' :
                                 'text-slate-600 hover:bg-slate-50 hover:text-slate-800'"
@@ -189,6 +190,7 @@
 
                             MCP connections
                         </button>
+                        @endif
 
                         @if (!auth()->user()->is_partner)
                             @if (auth()->user()->isHungary())
@@ -475,6 +477,7 @@
                         </div>
                     @endif
 
+                    @if (\App\Support\Features::oauthServer())
                          <div x-show="active === 'mcp'" x-cloak>
                             <div class="mb-6">
                                 <h2 class="text-lg font-semibold text-slate-900">MCP connection</h2>
@@ -483,6 +486,7 @@
                             <div class="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm">
                                 @include('profile.partials.token-generate-form')
                             </div>
+                    @endif
                         </div>
 
                     {{-- DANGER ZONE --}}

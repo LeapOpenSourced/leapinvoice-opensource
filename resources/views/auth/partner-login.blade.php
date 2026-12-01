@@ -55,6 +55,7 @@
             <x-primary-button class="w-full py-4 text-base bg-blue-600 hover:bg-blue-700 rounded-xl">
                 Login as Partner
             </x-primary-button>
+            @if (\App\Support\Features::googleLogin())
             <!-- Google Login -->
             <a href="{{ route('google.redirect') }}"
                 class="group flex items-center justify-center gap-3 w-full px-5 py-3 border mt-2 border-gray-300 rounded-xl bg-white text-gray-700 font-medium shadow-sm hover:shadow-md hover:bg-gray-50 transition-all duration-200">
@@ -74,6 +75,7 @@
                     {{ __('login.google_login') }}
                 </span>
             </a>
+            @endif
 
             <!-- Back to User Login -->
             <a href="{{ route('login', ['locale' => app()->getLocale()]) }}" class="group flex items-center mt-4 justify-center gap-2 w-full px-5 py-3

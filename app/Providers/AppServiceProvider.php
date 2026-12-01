@@ -25,6 +25,7 @@ use App\Services\SupportService;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
+use App\Support\Features;
 use Laravel\Passport\Passport;
 
 
@@ -48,6 +49,12 @@ class AppServiceProvider extends ServiceProvider
 
         $this->app->singleton(CreateInvoiceTool::class);
         $this->app->singleton(ListInvoicesTool::class);
+
+        // Passport registers /oauth/* itself; keep them out until the OAuth
+        // server is set up (OAUTH_SERVER_ENABLED, see docs/OAUTH.md).
+        if (! Features::oauthServer()) {
+            Passport::ignoreRoutes();
+        }
     }
 
     /**
@@ -57,8 +64,10 @@ class AppServiceProvider extends ServiceProvider
     {
         //
   
-        Passport::enablePasswordGrant();
-        Passport::enableImplicitGrant();
+        if (Features::oauthServer()) {
+            Passport::enablePasswordGrant();
+            Passport::enableImplicitGrant();
+        }
 
 
         // Passport::loadKeysFrom(__DIR__.'/../secrets/oauth');

@@ -81,6 +81,7 @@
                 {{ __('login.login') }}
             </x-primary-button>
 
+            @if (\App\Support\Features::googleLogin())
             <!-- Divider -->
             <div class="my-6 flex items-center">
                 <div class="flex-grow h-px bg-gray-200"></div>
@@ -107,6 +108,7 @@
                     {{ __('login.google_login') }}
                 </span>
             </a>
+            @endif
 
             <div class="mt-4 text-center text-sm text-slate-500">
                 Don't have an account?

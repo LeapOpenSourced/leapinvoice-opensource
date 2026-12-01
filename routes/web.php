@@ -34,6 +34,7 @@ use App\Http\Middleware\PartnerMiddleware;
 use App\Http\Middleware\SetLocale;
 use App\Http\Middleware\SuperAdminMiddleWare;
 use App\Http\Controllers\DesktopSetupController;
+use App\Http\Middleware\EnsureFeatureEnabled;
 use App\Http\Middleware\EnsureMarketingSite;
 use App\Http\Middleware\EnsureRunningNatively;
 use App\Http\Middleware\TenantDbCheck;
@@ -263,7 +264,9 @@ Route::group([
         Route::delete('/profile/partner/{member}', [ProfileController::class, 'remove_partner'])->name('profile.partner.remove');
 
 
-        Route::patch('/profile/token', [TokenController::class, 'regenerate'])->name('profile.mcp.token.toggle');
+        Route::patch('/profile/token', [TokenController::class, 'regenerate'])
+            ->middleware(EnsureFeatureEnabled::class.':oauth_server')
+            ->name('profile.mcp.token.toggle');
 
     });
 
@@ -323,47 +326,51 @@ Route::get('/', function () {
     ]);
 });
 
-Route::get('/.well-known/oauth-authorization-server', function () {
-    return response()->json([
-        'issuer' => config('app.url'),
+// OAuth discovery and code exchange for AI assistants (MCP); only once the
+// OAuth server is set up (OAUTH_SERVER_ENABLED).
+Route::middleware(EnsureFeatureEnabled::class.':oauth_server')->group(function () {
+    Route::get('/.well-known/oauth-authorization-server', function () {
+        return response()->json([
+            'issuer' => config('app.url'),
 
-        'authorization_endpoint' => url('/oauth/authorize'),
+            'authorization_endpoint' => url('/oauth/authorize'),
 
-        'token_endpoint' => url('/oauth/token'),
+            'token_endpoint' => url('/oauth/token'),
 
-        'response_types_supported' => [
-            'code',
-        ],
+            'response_types_supported' => [
+                'code',
+            ],
 
-        'grant_types_supported' => [
-            'authorization_code',
-            'refresh_token',
-        ],
+            'grant_types_supported' => [
+                'authorization_code',
+                'refresh_token',
+            ],
 
-        'code_challenge_methods_supported' => [
-            'S256',
-        ],
-    ]);
-});
+            'code_challenge_methods_supported' => [
+                'S256',
+            ],
+        ]);
+    });
 
-Route::get('/oauth/callback', function (Request $request) {
+    Route::get('/oauth/callback', function (Request $request) {
 
-    $code = $request->query('code');
+        $code = $request->query('code');
 
-    if (! $code) {
-        return response()->json(['error' => 'Missing code']);
-    }
+        if (! $code) {
+            return response()->json(['error' => 'Missing code']);
+        }
 
-    $tokenRequest = Request::create('/oauth/token', 'POST', [
-        'grant_type' => config('services.passport.grant_type'),
-        'client_id' => config('services.passport.client_id'),
-        'client_secret' => config('services.passport.client_secret'),
-        'code' => $code,
-    ]);
+        $tokenRequest = Request::create('/oauth/token', 'POST', [
+            'grant_type' => config('services.passport.grant_type'),
+            'client_id' => config('services.passport.client_id'),
+            'client_secret' => config('services.passport.client_secret'),
+            'code' => $code,
+        ]);
 
-    $response = app()->handle($tokenRequest);
+        $response = app()->handle($tokenRequest);
 
-    return $response;
+        return $response;
+    });
 });
 
 

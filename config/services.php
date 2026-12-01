@@ -42,14 +42,20 @@ return [
 
     ],
 
+    // OAuth server (Laravel Passport) for AI assistants (MCP) and the API.
+    // Off until set up: OAUTH_SERVER_ENABLED=true and `php artisan passport:keys`.
     'passport' => [
+        'enabled' => (bool) env('OAUTH_SERVER_ENABLED', false),
         'grant_type' => env('PASSPORT_GRANT_TYPE', 'authorization_code'),
         'client_id' => env('PASSPORT_CLIENT_ID'),
         'client_secret' => env('PASSPORT_CLIENT_SECRET'),
         'redirect_uri' => env('PASSPORT_REDIRECT_URI'),
     ],
 
+    // "Sign in with Google". Off until set up: GOOGLE_LOGIN_ENABLED=true plus
+    // the client ID and secret from Google Cloud Console.
     'google' => [
+        'enabled' => (bool) env('GOOGLE_LOGIN_ENABLED', false),
         'client_id' => env('GOOGLE_CLIENT_ID'),
         'client_secret' => env('GOOGLE_CLIENT_SECRET'),
         'redirect' => env('GOOGLE_REDIRECT_URI'),
