@@ -1,59 +1,141 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# LeapInvoice
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Self-hosted invoicing for small businesses and freelancers: invoices,
+credit notes, clients, expenses and receipts, in several currencies and
+languages. Everything is free to use; the only paid parts are third-party
+services you choose to connect (for example your own Anthropic API key for
+AI receipt parsing).
 
-## About Laravel
+Built with Laravel 12, Livewire 3 and Tailwind CSS. Also runs as a desktop
+app (see [docs/DESKTOP.md](docs/DESKTOP.md)).
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Features
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- Invoices and credit notes with PDF output, payments, reminders and a
+  client-facing invoice page
+- Clients, expenses, receipt uploads and bank-statement import
+- AI parsing of receipts and bank statements (optional, your own Anthropic key)
+- Multiple currencies with daily exchange rates
+- Several users per company, one company per account
+- Languages: English, Danish, Hungarian, Norwegian, Polish, Swedish
+- Optional integrations: e-conomic (Denmark), NAV Online Invoice (Hungary),
+  Google sign-in, an OAuth/MCP endpoint for AI assistants
+- Rebrand without touching code: name, logo, colours, legal texts
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Requirements
 
-## Learning Laravel
+- PHP 8.2 or newer with the usual Laravel extensions plus `gd`, `zip`,
+  `dom`, `mbstring` and `sodium`, and the PDO driver for your database
+  (`pdo_sqlite`, `pdo_mysql` or `pdo_pgsql`)
+- Composer
+- Node.js 18+ and npm (to build the front end)
+- A database: SQLite (default, no server needed), MySQL/MariaDB or PostgreSQL
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+## Quick start
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+```bash
+git clone <your-fork-url> leapinvoice
+cd leapinvoice
+composer setup
+php artisan serve
+```
 
-## Laravel Sponsors
+`composer setup` installs PHP and npm packages, creates `.env` from
+`.env.example`, generates the app key, creates the database tables and
+builds the front end. Open http://localhost:8000 and register: the first
+account becomes the owner of its company.
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+For development with hot reload, queue worker and logs in one terminal:
 
-### Premium Partners
+```bash
+composer dev
+```
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+## Configuration
 
-## Contributing
+All settings live in `.env`; `.env.example` lists every option with a
+comment. After changing `.env` on a server, run `php artisan config:clear`.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+| What | Settings | Default |
+|---|---|---|
+| Database | `DB_CONNECTION` (`sqlite`, `mysql`, `mariadb`, `pgsql`) and `DB_*` | SQLite file |
+| Email | `MAIL_*` | Written to the log |
+| App address | `APP_URL` | `http://localhost` |
+| Branding | `BRAND_NAME`, `BRAND_LOGO`, `BRAND_COLOR`, … ([docs/BRANDING.md](docs/BRANDING.md)) | LeapInvoice, teal |
+| Public landing page, blog, SEO pages | `BRAND_MARKETING_SITE` | On |
+| AI receipt/bank-statement parsing | `CLAUDE_KEY` | Off (shows a notice) |
+| Exchange rates | `CURRENCY_API_KEY` (freecurrencyapi.com) | Off |
+| Email verification | `EMAIL_VERIFICATION_ENABLED` (needs working mail) | Off |
+| Google sign-in | `GOOGLE_LOGIN_ENABLED` + `GOOGLE_CLIENT_*` ([docs/OAUTH.md](docs/OAUTH.md)) | Off |
+| OAuth server / MCP for AI assistants | `OAUTH_SERVER_ENABLED` ([docs/OAUTH.md](docs/OAUTH.md)) | Off |
+| Analytics | Google Analytics / Meta Pixel IDs | Off |
+| Error reporting | `BUGSNAG_API_KEY` | Off |
 
-## Code of Conduct
+Features that need an outside service stay off until you configure them,
+so a fresh install works with nothing but a database.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Running in production
 
-## Security Vulnerabilities
+Point your web server at `public/`, set `APP_ENV=production`,
+`APP_DEBUG=false` and a real `APP_URL`, then:
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+composer install --no-dev --optimize-autoloader
+npm ci && npm run build
+php artisan migrate --force
+php artisan optimize
+```
+
+Two background processes are needed:
+
+- **Queue worker** for AI parsing and other jobs:
+  `php artisan queue:work` (run it under Supervisor or systemd)
+- **Scheduler** for daily exchange rates: a cron entry
+  `* * * * * cd /path/to/app && php artisan schedule:run >> /dev/null 2>&1`
+
+## Customizing
+
+| To change | Where |
+|---|---|
+| Name, logo, colours, favicon | `.env` (`BRAND_*`), images in `public/branding/` |
+| Terms and privacy texts | `BRAND_LEGAL_PATH` folder, or `resources/content/*.md` |
+| Wording and translations | `lang/` |
+| Pages and layout | `resources/views/` (Blade), `app/Livewire/` |
+| Routes | `routes/web.php`, `routes/auth.php`, `routes/api.php` |
+| Business logic | `app/Services/`, `app/Http/Controllers/`, `app/Models/` |
+| Database tables | `database/migrations/` |
+| Feature switches | `app/Support/Features.php` |
+
+More detail: [docs/BRANDING.md](docs/BRANDING.md),
+[docs/OAUTH.md](docs/OAUTH.md), [docs/DESKTOP.md](docs/DESKTOP.md).
+
+## How data is separated
+
+All companies share the same tables; each row carries the company's
+`tenant_slug`, and `App\Support\TenantQuery` adds that filter to every
+query and insert. One installation can host many companies.
+
+## Tests
+
+```bash
+composer test
+```
+
+The suite uses an in-memory SQLite database. The tenant data tests have
+also been run against MySQL and PostgreSQL.
+
+## Known limitations
+
+- **Invoice emails** (invoice sent, reminder, paid, overdue) go through an
+  external email-trigger API (`EMAIL_TRIGGER_*`). When it isn't configured
+  they are skipped; password reset and verification use Laravel's own
+  mailer instead.
+- **Support tickets** depended on the previous helpdesk backend and are
+  off (`SUPPORT_TICKETS_ENABLED=false`).
+- The landing page, blog and SEO pages contain LeapInvoice's own marketing
+  copy. Turn them off with `BRAND_MARKETING_SITE=false` or edit them in
+  `resources/views/`.
 
 ## License
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Not chosen yet. Until a license file is added, all rights are reserved.
