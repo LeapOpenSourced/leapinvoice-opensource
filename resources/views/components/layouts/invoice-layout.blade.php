@@ -47,12 +47,8 @@
     @endif
 
     {{-- Performance: establish early connection to third-party origin --}}
-    <link rel="preconnect" href="https://fonts.bunny.net" crossorigin>
-    <link rel="dns-prefetch" href="https://fonts.bunny.net">
 
     {{-- Fonts --}}
-    <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
 
     {{-- Scripts --}}
     @include('partials.brand-head')

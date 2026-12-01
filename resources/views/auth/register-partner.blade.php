@@ -23,7 +23,7 @@
                 <div class="relative">
                     <div class="mb-3 inline-flex items-center gap-2 rounded-full bg-white/15 px-3.5 py-1.5 text-xs font-medium backdrop-blur sm:text-sm">
                         <span class="relative flex h-2.5 w-2.5">
-                            <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-white opacity-75"></span>
+                            <span class="absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
                             <span class="relative inline-flex h-2.5 w-2.5 rounded-full bg-white"></span>
                         </span>
                         {{ __('registration.partner_registration') }}

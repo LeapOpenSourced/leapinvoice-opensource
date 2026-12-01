@@ -33,6 +33,13 @@ php artisan native:run
 
 `composer native:dev` does the same with Vite hot reload.
 
+`native:run` reinstalls Electron's npm packages on every start, which takes
+most of the startup time. After the first run, skip that with:
+
+```bash
+php artisan native:run --no-dependencies
+```
+
 The first run downloads Electron and a PHP binary into
 `vendor/nativephp/desktop/resources/electron`. If startup fails with
 `.../Electron.app/Contents/Info.plist: No such file or directory`, Electron's
@@ -65,6 +72,26 @@ are kept, so a branded build is just a `.env` change (see
 App identity: `NATIVEPHP_APP_ID`, `NATIVEPHP_APP_VERSION`,
 `NATIVEPHP_APP_AUTHOR`, `NATIVEPHP_APP_DESCRIPTION`. Auto-updates are off
 by default (`NATIVEPHP_UPDATER_ENABLED`).
+
+## Performance notes
+
+- Pages take about 20–30 ms in PHP; most of the perceived speed is the
+  window, not PHP or Electron itself.
+- The app's settings (`config/nativephp.php`, `phpIni()`) are read by
+  running artisan and parsing its output as JSON. **Anything printed to
+  stdout during boot (a PHP deprecation notice, a stray `echo`) breaks this
+  silently** and the app starts with defaults. If `native:run` logs
+  `SyntaxError: Unexpected token ... is not valid JSON`, fix that output
+  first.
+- NativePHP serves pages from a single PHP process, so one slow request
+  holds up the next. Avoid `wire:poll` that runs all the time; poll only
+  while something is actually in progress.
+- Keep continuous CSS animations away from large `blur`/`backdrop-blur`
+  areas: every frame repaints the blur and keeps the GPU busy.
+- Fonts are bundled with the app (no font CDN), so pages don't wait on the
+  network and work offline.
+- In a built app, startup also runs `artisan optimize` (about a second) and
+  migrations after each version update.
 
 ## What doesn't work in local mode
 

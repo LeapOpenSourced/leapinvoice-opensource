@@ -1,4 +1,4 @@
-<div wire:poll.5s="checkNotifications"
+<div @if ($poll) wire:poll.5s="checkNotifications" @endif
      class="fixed bottom-5 right-5 z-[9999] space-y-3 pointer-events-none">
 
     @foreach($notifications as $index => $notification)

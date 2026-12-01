@@ -37,8 +37,27 @@ class GlobalNotifications extends Component
         $this->notifications = array_values($this->notifications);
     }
 
+    /**
+     * Poll only while a bank statement is being parsed (or finished but not
+     * yet announced). Polling on every page all the time kept the server
+     * busy for nothing, which made the single-process desktop app sluggish.
+     */
+    public function shouldPoll(): bool
+    {
+        if (! auth()->check()) {
+            return false;
+        }
+
+        return BankStatementFile::where('user_id', auth()->id())
+            ->where(fn ($q) => $q->where('parsing', true)
+                ->orWhere(fn ($q) => $q->where('parsed', true)->where('notified', false)))
+            ->exists();
+    }
+
     public function render()
     {
-        return view('livewire.global-notifications');
+        return view('livewire.global-notifications', [
+            'poll' => $this->shouldPoll(),
+        ]);
     }
 }

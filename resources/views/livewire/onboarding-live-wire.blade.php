@@ -2,10 +2,10 @@
 
     {{-- Ambient background --}}
     <div class="absolute inset-0 overflow-hidden">
-        <div class="absolute -top-40 -left-40 w-[32rem] h-[32rem] bg-teal-400/10 rounded-full blur-3xl animate-pulse">
+        <div class="absolute -top-40 -left-40 w-[32rem] h-[32rem] bg-teal-400/10 rounded-full blur-3xl">
         </div>
         <div
-            class="absolute -bottom-40 -right-40 w-[36rem] h-[36rem] bg-emerald-400/10 rounded-full blur-3xl animate-pulse">
+            class="absolute -bottom-40 -right-40 w-[36rem] h-[36rem] bg-emerald-400/10 rounded-full blur-3xl">
         </div>
     </div>
 

@@ -18,7 +18,7 @@ class DesktopServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->app->bindIf(SettingsStore::class, NativeSettingsStore::class);
+        $this->app->singletonIf(SettingsStore::class, NativeSettingsStore::class);
         $this->app->singleton(DesktopMode::class);
     }
 
@@ -47,9 +47,11 @@ class DesktopServiceProvider extends ServiceProvider
         try {
             $mode = $this->app->make(DesktopMode::class);
 
-            if ($mode->isLocal() && $mode->aiKey()) {
-                // The user's own Anthropic key, entered in the desktop setup.
-                config(['services.claude.key' => $mode->aiKey()]);
+            // The user's own Anthropic key, entered in the desktop setup. It is
+            // only ever saved in local mode, so one lookup is enough (each one
+            // is a round trip to the desktop shell on every request).
+            if ($key = $mode->aiKey()) {
+                config(['services.claude.key' => $key]);
             }
         } catch (\Throwable $e) {
             // The settings API isn't reachable in every process (e.g. while
