@@ -19,6 +19,19 @@ class TenantDbCheck
     {
         $slug = Session::get('tenant.slug');
 
+        // Sessions that skipped the login flow (e.g. "remember me" after the
+        // session expired) have no tenant yet; restore it from the user.
+        if (! $slug && ($tenant = Tenant::find($request->user()?->tenant_id))) {
+            Session::put('tenant', [
+                'id' => $tenant->id,
+                'client_id' => null,
+                'slug' => $tenant->slug,
+                'dsn' => null,
+            ]);
+            Session::put('tenant_synced', true);
+            $slug = $tenant->slug;
+        }
+
         if (! $slug || ! Tenant::where('slug', $slug)->exists()) {
             return redirect()
                 ->route('tenant.sync', ['locale' => app()->getLocale()])

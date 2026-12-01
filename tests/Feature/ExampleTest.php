@@ -1,7 +1,9 @@
 <?php
 
-it('returns a successful response', function () {
-    $response = $this->get('/');
+it('redirects the root URL to the localized landing page', function () {
+    $this->get('/')->assertRedirect(route('landing', ['locale' => 'en']));
+});
 
-    $response->assertStatus(200);
+it('renders the landing page', function () {
+    $this->get(route('landing', ['locale' => 'en']))->assertOk();
 });

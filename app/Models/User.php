@@ -214,6 +214,11 @@ class User extends Authenticatable implements MustVerifyEmail
         return $id !== null && (int) $this->country === $id;
     }
 
+    public function tenant()
+    {
+        return $this->belongsTo(Tenant::class);
+    }
+
     public function pendingInvoiceRequests()
     {
         return $this->hasMany(PendingInvoiceRequest::class, 'from_user_id');

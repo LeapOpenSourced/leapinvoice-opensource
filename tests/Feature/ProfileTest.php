@@ -3,59 +3,56 @@
 use App\Models\User;
 
 test('profile page is displayed', function () {
-    $user = User::factory()->create();
+    $user = companyUser();
 
-    $response = $this
-        ->actingAs($user)
-        ->get('/profile');
-
-    $response->assertOk();
+    $this->actingAs($user)
+        ->get(route('profile.edit'))
+        ->assertOk();
 });
 
 test('profile information can be updated', function () {
-    $user = User::factory()->create();
+    $user = companyUser(['business_phone' => null]);
 
     $response = $this
         ->actingAs($user)
-        ->patch('/profile', [
+        ->patch(route('profile.update'), [
             'name' => 'Test User',
-            'email' => 'test@example.com',
+            'business_phone' => '+45 12 34 56 78',
         ]);
 
     $response
         ->assertSessionHasNoErrors()
-        ->assertRedirect('/profile');
+        ->assertRedirect(route('profile.edit'));
 
     $user->refresh();
 
     $this->assertSame('Test User', $user->name);
-    $this->assertSame('test@example.com', $user->email);
-    $this->assertNull($user->email_verified_at);
+    $this->assertSame('+45 12 34 56 78', $user->business_phone);
 });
 
-test('email verification status is unchanged when the email address is unchanged', function () {
-    $user = User::factory()->create();
+test('the email address cannot be changed from the profile form', function () {
+    $user = companyUser();
+    $originalEmail = $user->email;
 
-    $response = $this
-        ->actingAs($user)
-        ->patch('/profile', [
+    $this->actingAs($user)
+        ->patch(route('profile.update'), [
             'name' => 'Test User',
-            'email' => $user->email,
-        ]);
+            'email' => 'someone-else@example.com',
+        ])
+        ->assertSessionHasNoErrors();
 
-    $response
-        ->assertSessionHasNoErrors()
-        ->assertRedirect('/profile');
+    $user->refresh();
 
-    $this->assertNotNull($user->refresh()->email_verified_at);
+    $this->assertSame($originalEmail, $user->email);
+    $this->assertNotNull($user->email_verified_at);
 });
 
 test('user can delete their account', function () {
-    $user = User::factory()->create();
+    $user = companyUser();
 
     $response = $this
         ->actingAs($user)
-        ->delete('/profile', [
+        ->delete(route('profile.destroy'), [
             'password' => 'password',
         ]);
 
@@ -67,19 +64,29 @@ test('user can delete their account', function () {
     $this->assertNull($user->fresh());
 });
 
+test('a user without a company can delete their account', function () {
+    $user = User::factory()->create(['tenant_id' => null, 'onboarding_completed' => 1]);
+
+    $this->actingAs($user)
+        ->delete(route('profile.destroy'), ['password' => 'password'])
+        ->assertRedirect('/');
+
+    $this->assertNull($user->fresh());
+});
+
 test('correct password must be provided to delete account', function () {
-    $user = User::factory()->create();
+    $user = companyUser();
 
     $response = $this
         ->actingAs($user)
-        ->from('/profile')
-        ->delete('/profile', [
+        ->from(route('profile.edit'))
+        ->delete(route('profile.destroy'), [
             'password' => 'wrong-password',
         ]);
 
     $response
         ->assertSessionHasErrorsIn('userDeletion', 'password')
-        ->assertRedirect('/profile');
+        ->assertRedirect(route('profile.edit'));
 
     $this->assertNotNull($user->fresh());
 });

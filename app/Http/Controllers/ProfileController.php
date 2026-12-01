@@ -304,6 +304,13 @@ class ProfileController extends Controller
 
         $user = $request->user();
         $tenantId = $user->tenant_id;
+
+        // Log out before deleting: logout() saves the user (it rotates the
+        // remember token), which would re-insert a model that is already deleted.
+        if (! $originalId) {
+            Auth::logout();
+        }
+
         $user->member()->delete();
         $user->partner()->delete();
         $user->access_invitations()->delete();
@@ -311,12 +318,11 @@ class ProfileController extends Controller
         $user->client_invitations()->delete();
         $user->delete();
 
-        if (! User::where('tenant_id', $tenantId)->exists()) {
-            $this->removeAccount($tenantId);
+        if ($tenantId && ! User::where('tenant_id', $tenantId)->exists()) {
+            $this->removeAccount((int) $tenantId);
         }
 
         if (! $originalId) {
-            Auth::logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 

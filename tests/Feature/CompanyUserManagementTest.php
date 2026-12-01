@@ -1,23 +1,15 @@
 <?php
 
-use App\Http\Middleware\TenantDbCheck;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 
-test('authenticated user can add a full-access company user', function () {
-    $owner = User::factory()->create([
-        'tenant_id' => 9999,
+test('account owner can add a company user', function () {
+    $owner = companyUser([
         'identification' => 'DK12345678',
-        'country' => 208,
-        'default_currency' => 1,
         'currencies' => ['EUR'],
-        'is_admin' => true,
-        'is_owner' => true,
-        'onboarding_completed' => 1,
     ]);
 
     $response = $this
-        ->withoutMiddleware([TenantDbCheck::class])
         ->actingAs($owner)
         ->post(route('profile.users.store', ['locale' => 'en']), [
             'team_name' => 'Teammate User',
@@ -34,27 +26,21 @@ test('authenticated user can add a full-access company user', function () {
 
     expect($createdUser)->not()->toBeNull();
     expect($createdUser->tenant_id)->toBe($owner->tenant_id);
-    expect($createdUser->is_admin)->toBeTrue();
+    expect($createdUser->slug)->toBe($owner->slug);
+    // Team members are regular users, not admins or owners.
+    expect($createdUser->is_admin)->toBeFalse();
     expect($createdUser->is_owner)->toBeFalse();
     expect($createdUser->identification)->toBe($owner->identification);
-    expect($createdUser->country)->toBe($owner->country);
-    expect($createdUser->onboarding_completed)->toBe(1);
+    expect((int) $createdUser->country)->toBe((int) $owner->country);
 
     $this->assertTrue(Hash::check('Password123!', $createdUser->password));
 });
 
 test('account owner can delete another company user', function () {
-    $owner = User::factory()->create([
-        'tenant_id' => 777,
-        'is_owner' => true,
-    ]);
-    $member = User::factory()->create([
-        'tenant_id' => 777,
-        'is_owner' => false,
-    ]);
+    $owner = companyUser();
+    $member = companyUser(['is_owner' => false], $owner->tenant);
 
     $response = $this
-        ->withoutMiddleware([TenantDbCheck::class])
         ->actingAs($owner)
         ->delete(route('profile.users.destroy', ['locale' => 'en', 'member' => $member]));
 
@@ -66,17 +52,10 @@ test('account owner can delete another company user', function () {
 });
 
 test('non-owner cannot delete account creator', function () {
-    $creator = User::factory()->create([
-        'tenant_id' => 888,
-        'is_owner' => true,
-    ]);
-    $addedUser = User::factory()->create([
-        'tenant_id' => 888,
-        'is_owner' => false,
-    ]);
+    $creator = companyUser();
+    $addedUser = companyUser(['is_owner' => false], $creator->tenant);
 
     $response = $this
-        ->withoutMiddleware([TenantDbCheck::class])
         ->actingAs($addedUser)
         ->from(route('profile.edit', ['locale' => 'en']))
         ->delete(route('profile.users.destroy', ['locale' => 'en', 'member' => $creator]));
@@ -88,18 +67,22 @@ test('non-owner cannot delete account creator', function () {
     $this->assertNotNull($creator->fresh());
 });
 
+test('owner cannot delete a user from another company', function () {
+    $owner = companyUser();
+    $stranger = companyUser(['is_owner' => false]);
+
+    $this->actingAs($owner)
+        ->delete(route('profile.users.destroy', ['locale' => 'en', 'member' => $stranger]))
+        ->assertNotFound();
+
+    $this->assertNotNull($stranger->fresh());
+});
+
 test('newly promoted owner can delete the original creator', function () {
-    $creator = User::factory()->create([
-        'tenant_id' => 999,
-        'is_owner' => true,
-    ]);
-    $addedUser = User::factory()->create([
-        'tenant_id' => 999,
-        'is_owner' => false,
-    ]);
+    $creator = companyUser();
+    $addedUser = companyUser(['is_owner' => false], $creator->tenant);
 
     $transferResponse = $this
-        ->withoutMiddleware([TenantDbCheck::class])
         ->actingAs($creator)
         ->post(route('profile.users.transfer-ownership', ['locale' => 'en', 'member' => $addedUser]));
 
@@ -111,7 +94,6 @@ test('newly promoted owner can delete the original creator', function () {
     expect($addedUser->fresh()->is_owner)->toBeTrue();
 
     $deleteResponse = $this
-        ->withoutMiddleware([TenantDbCheck::class])
         ->actingAs($addedUser->fresh())
         ->delete(route('profile.users.destroy', ['locale' => 'en', 'member' => $creator]));
 

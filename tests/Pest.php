@@ -1,5 +1,9 @@
 <?php
 
+use App\Models\Tenant;
+use App\Models\User;
+use App\Services\TenantProvisioner;
+use App\Support\Countries;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -44,7 +48,22 @@ expect()->extend('toBeOne', function () {
 |
 */
 
-function something()
+/**
+ * A user who belongs to a provisioned company and has finished onboarding,
+ * i.e. what a real account looks like after registration.
+ */
+function companyUser(array $attributes = [], ?Tenant $tenant = null): User
 {
-    // ..
+    $tenant ??= app(TenantProvisioner::class)->create('Test Company');
+
+    return User::factory()->create(array_merge([
+        'tenant_id' => $tenant->id,
+        'slug' => $tenant->slug,
+        'is_owner' => true,
+        'onboarding_completed' => 1,
+        'default_currency' => 3,
+        'default_language' => 'en',
+        'currencies' => ['DKK'],
+        'country' => Countries::idFor('DK'),
+    ], $attributes));
 }
