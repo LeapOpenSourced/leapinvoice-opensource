@@ -132,6 +132,7 @@ it('verifies accounts registered in a local desktop install', function () {
 });
 
 it('does not auto-verify accounts in the web version', function () {
+    config(['auth.email_verification' => true]);
     $user = User::factory()->unverified()->create();
 
     event(new Registered($user));

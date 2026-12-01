@@ -92,6 +92,16 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
+     * With email verification switched off (auth.email_verification, the
+     * default) every user counts as verified, so the "verified" middleware
+     * lets them in and no verification email is sent.
+     */
+    public function hasVerifiedEmail(): bool
+    {
+        return ! config('auth.email_verification') || ! is_null($this->email_verified_at);
+    }
+
+    /**
      * Send the verification email through the email trigger API instead of Laravel's mailer.
      */
     public function sendEmailVerificationNotification(): void

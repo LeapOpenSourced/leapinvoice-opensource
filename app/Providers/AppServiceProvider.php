@@ -27,6 +27,8 @@ use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use App\Support\Features;
 use Laravel\Passport\Passport;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Auth\Events\Registered;
 
 
 class AppServiceProvider extends ServiceProvider
@@ -72,6 +74,14 @@ class AppServiceProvider extends ServiceProvider
 
         // Passport::loadKeysFrom(__DIR__.'/../secrets/oauth');
         User::observe(UserObserver::class);
+
+        // With verification off, record new accounts as verified so that
+        // turning it on later doesn't lock out everyone who signed up before.
+        Event::listen(Registered::class, function (Registered $event) {
+            if (! config('auth.email_verification') && is_null($event->user->email_verified_at)) {
+                $event->user->forceFill(['email_verified_at' => now()])->save();
+            }
+        });
         URL::defaults([
             'locale' => app()->getLocale(),
         ]);

@@ -118,4 +118,17 @@ return [
 
     'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10800),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Email Verification
+    |--------------------------------------------------------------------------
+    |
+    | Off by default so a fresh install works without a mail server. Turn it
+    | on once MAIL_* is configured; new users must then confirm their email
+    | address before using the app.
+    |
+    */
+
+    'email_verification' => (bool) env('EMAIL_VERIFICATION_ENABLED', false),
+
 ];
