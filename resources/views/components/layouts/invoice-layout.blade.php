@@ -7,11 +7,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="robots" content="index, follow">
-    <meta name="theme-color" content="#0d9488">
 
-    <title>Free Invoice Generator - LeapInvoice</title>
+    <title>Free Invoice Generator - {{ config('branding.name') }}</title>
     <meta name="description" content="Create professional invoices instantly with LeapInvoice. Free invoice generator with tax calculations, multi-currency support, logo upload, and PDF export.">
-    <meta name="author" content="LeapInvoice">
+    <meta name="author" content="{{ config('branding.name') }}">
 
     {{-- Canonical + hreflang alternates for multi-language SEO --}}
     <link rel="canonical" href="{{ route('public.invoices.create', ['locale' => app()->getLocale()]) }}" />
@@ -26,26 +25,22 @@
 
     {{-- Open Graph / Facebook --}}
     <meta property="og:type" content="website">
-    <meta property="og:site_name" content="LeapInvoice">
-    <meta property="og:title" content="Free Invoice Generator - LeapInvoice">
+    <meta property="og:site_name" content="{{ config('branding.name') }}">
+    <meta property="og:title" content="Free Invoice Generator - {{ config('branding.name') }}">
     <meta property="og:description" content="Create professional invoices instantly with LeapInvoice.">
     <meta property="og:url" content="{{ route('public.invoices.create', ['locale' => app()->getLocale()]) }}">
     <meta property="og:locale" content="{{ str_replace('-', '_', app()->getLocale()) }}">
-    <meta property="og:image" content="{{ asset('images/invoice-generator-og.png') }}">
+    <meta property="og:image" content="{{ \App\Support\Branding::socialImage() }}">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
 
     {{-- Twitter Card --}}
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Free Invoice Generator - LeapInvoice">
+    <meta name="twitter:title" content="Free Invoice Generator - {{ config('branding.name') }}">
     <meta name="twitter:description" content="Create professional invoices instantly with LeapInvoice.">
-    <meta name="twitter:image" content="{{ asset('images/invoice-generator-og.png') }}">
+    <meta name="twitter:image" content="{{ \App\Support\Branding::socialImage() }}">
 
     {{-- Favicons --}}
-    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
-    <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
-    <link rel="manifest" href="{{ asset('site.webmanifest') }}">
 
     @if (config('app.analytics.google_site_verification'))
     <meta name="google-site-verification" content="{{ config('app.analytics.google_site_verification') }}" />
@@ -60,6 +55,7 @@
     <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
 
     {{-- Scripts --}}
+    @include('partials.brand-head')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     {{-- Structured data: helps search engines understand the invoice generator tool --}}
@@ -187,7 +183,7 @@
         }
 
         body {
-            background: linear-gradient(135deg, #f0fdfa 0%, #ccfbf1 25%, #99f6e4 50%, #ccfbf1 75%, #f0fdfa 100%);
+            background: linear-gradient(135deg, rgb(var(--brand-50)) 0%, rgb(var(--brand-100)) 25%, rgb(var(--brand-200)) 50%, rgb(var(--brand-100)) 75%, rgb(var(--brand-50)) 100%);
             background-attachment: fixed;
         }
 
@@ -218,9 +214,9 @@
             <header class="text-center mb-8">
                 <a href="{{ route('landing', ['locale' => app()->getLocale()]) }}" 
                    class="inline-block mb-4 hover:opacity-80 transition"
-                   aria-label="LeapInvoice home">
+                   aria-label="{{ config('branding.name') }} home">
                     <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-gray-900">
-                        Leap<span class="text-teal-600">Invoice</span>
+                        <x-brand-wordmark accent="text-teal-600" />
                     </h1>
                 </a>
                 <p class="text-gray-600 text-lg">
@@ -282,7 +278,7 @@
                     Want more features?
                     <a href="{{ route('register', ['locale' => app()->getLocale()]) }}" 
                        class="text-teal-600 font-semibold hover:text-teal-700 transition">
-                        Sign up for LeapInvoice
+                        Sign up for {{ config('branding.name') }}
                     </a>
                 </p>
             </div>

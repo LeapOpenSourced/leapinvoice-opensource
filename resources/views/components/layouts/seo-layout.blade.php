@@ -6,37 +6,34 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="{{ $robots }}">
-    <meta name="theme-color" content="#0d9488">
 
     <title>{{ $title }}</title>
     <meta name="description" content="{{ $description }}">
-    <meta name="author" content="LeapInvoice">
+    <meta name="author" content="{{ config('branding.name') }}">
 
     <link rel="canonical" href="{{ $canonical }}" />
 
     <meta property="og:type" content="website">
-    <meta property="og:site_name" content="LeapInvoice">
+    <meta property="og:site_name" content="{{ config('branding.name') }}">
     <meta property="og:title" content="{{ $title }}">
     <meta property="og:description" content="{{ $description }}">
     <meta property="og:url" content="{{ $canonical }}">
     <meta property="og:locale" content="{{ str_replace('-', '_', app()->getLocale()) }}">
-    <meta property="og:image" content="{{ $ogImage ?? asset('images/og-image.png') }}">
+    <meta property="og:image" content="{{ $ogImage ?? \App\Support\Branding::socialImage() }}">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
 
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="{{ $title }}">
     <meta name="twitter:description" content="{{ $description }}">
-    <meta name="twitter:image" content="{{ $ogImage ?? asset('images/og-image.png') }}">
+    <meta name="twitter:image" content="{{ $ogImage ?? \App\Support\Branding::socialImage() }}">
 
-    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
-    <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
 
     @if (config('app.analytics.google_site_verification'))
     <meta name="google-site-verification" content="{{ config('app.analytics.google_site_verification') }}" />
     @endif
 
+    @include('partials.brand-head')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     @if ($structuredData)
@@ -52,7 +49,7 @@
         <div class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
             <a href="{{ route('landing', ['locale' => app()->getLocale()]) }}"
                 class="text-2xl font-bold text-gray-900 hover:opacity-80 transition">
-                Leap<span class="text-teal-600">Invoice</span>
+                <x-brand-wordmark accent="text-teal-600" />
             </a>
             <div class="hidden md:flex items-center gap-6">
                 <a href="{{ route('public.invoices.create', ['locale' => app()->getLocale()]) }}"
@@ -88,7 +85,7 @@
         <div class="max-w-6xl mx-auto px-6 py-12">
             <div class="grid md:grid-cols-4 gap-8 mb-8">
                 <div class="md:col-span-2">
-                    <div class="text-xl font-bold text-white mb-3">Leap<span class="text-teal-400">Invoice</span></div>
+                    <div class="text-xl font-bold text-white mb-3"><x-brand-wordmark accent="text-teal-400" /></div>
                     <p class="text-sm text-gray-400 max-w-sm leading-relaxed">
                         Modern invoicing, expense tracking, and VAT reporting for freelancers and small businesses across Europe.
                     </p>
@@ -114,7 +111,7 @@
                 </div>
             </div>
             <div class="border-t border-gray-800 pt-6 text-xs text-center text-gray-500">
-                © {{ date('Y') }} LeapInvoice. All rights reserved.
+                © {{ date('Y') }} {{ config('branding.name') }}. All rights reserved.
             </div>
         </div>
     </footer>

@@ -17,16 +17,31 @@ class ContentController extends Controller
     //
     public function terms_of_service(Request $request, $locale = null)
     {
-        $path = resource_path("content/terms-of-services.md");
+        $path = $this->legalFile('terms-of-services.md');
         return view('public.terms-of-service',['content' => $this->parse($path, includeBody: true)]);
     }
 
     public function privacy_policy(Request $request, $locale = null){
-           $path = resource_path("content/privacy-policy.md");
+        $path = $this->legalFile('privacy-policy.md');
         return view('public.privacy-policy',['content' => $this->parse($path, includeBody: true)]);
     }
 
 
+
+    /**
+     * Legal texts from BRAND_LEGAL_PATH when the file exists there, else the
+     * bundled LeapInvoice versions in resources/content.
+     */
+    private function legalFile(string $file): string
+    {
+        $custom = config('branding.legal_path');
+
+        if ($custom && is_file(rtrim($custom, '/').'/'.$file)) {
+            return rtrim($custom, '/').'/'.$file;
+        }
+
+        return resource_path('content/'.$file);
+    }
 
      private function parse(string $path, bool $includeBody): array
     {

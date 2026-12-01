@@ -8,13 +8,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>{{ config('app.name', 'Laravel') }}</title>
+    <title>{{ config('branding.name') }}</title>
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
 
     <!-- Scripts -->
+    @include('partials.brand-head')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
@@ -34,7 +35,7 @@
                 <a href="{{ route('landing', ['locale' => app()->getLocale()]) }}" 
                    class="inline-block hover:opacity-80 transition">
                     <div class="text-3xl font-bold tracking-tight text-gray-900">
-                        Leap<span class="text-teal-600">Invoice</span>
+                        <x-brand-wordmark accent="text-teal-600" />
                     </div>
                 </a>
                 <p class="mt-2 text-gray-500">

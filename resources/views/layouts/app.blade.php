@@ -8,13 +8,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>{{ config('app.name', 'Laravel') }}</title>
+    <title>{{ config('branding.name') }}</title>
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
 
     <!-- Scripts -->
+    @include('partials.brand-head')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
 
@@ -37,7 +38,7 @@
                     <!-- Mobile top bar for toggling sidebar -->
                     <div
                         class="lg:hidden flex items-center justify-between bg-slate-900 text-white p-4 w-full top-0 z-10 fixed">
-                        <h1 class="font-semibold text-lg">LeapInvoice</h1>
+                        <h1 class="font-semibold text-lg">{{ config('branding.name') }}</h1>
                         <button @click="sidebarOpen = true" class="p-2 bg-teal-500 rounded-lg">
                             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -57,13 +58,8 @@
 
                         <div class="flex items-center justify-between mb-8">
                             <div class="flex items-center gap-3">
-                                <div class="w-10 h-10 bg-teal-500 rounded-lg flex items-center justify-center">
-                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                            d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
-                                    </svg>
-                                </div>
-                                <h1 class="text-lg font-semibold">LeapInvoice</h1>
+                                <x-brand-mark />
+                                <h1 class="text-lg font-semibold">{{ config('branding.name') }}</h1>
                             </div>
                             <button @click="sidebarOpen = false" class="p-2 bg-gray-700 rounded-lg">
                                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">

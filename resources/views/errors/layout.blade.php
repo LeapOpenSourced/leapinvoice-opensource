@@ -4,13 +4,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title') — LeapInvoice</title>
+    <title>@yield('title') — {{ config('branding.name') }}</title>
 
+    @include('partials.brand-head')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     <style>
         .hero-gradient {
-            background: linear-gradient(135deg, #f0fdfa 0%, #ccfbf1 25%, #99f6e4 50%, #ccfbf1 75%, #f0fdfa 100%);
+            background: linear-gradient(135deg, rgb(var(--brand-50)) 0%, rgb(var(--brand-100)) 25%, rgb(var(--brand-200)) 50%, rgb(var(--brand-100)) 75%, rgb(var(--brand-50)) 100%);
             background-size: 400% 400%;
             animation: heroShift 20s ease infinite;
         }
@@ -35,7 +36,7 @@
     <nav class="absolute top-0 inset-x-0 z-50">
         <div class="max-w-7xl mx-auto px-6 py-4">
             <a href="{{ route('landing', ['locale' => app()->getLocale()]) }}" class="text-2xl font-bold text-gray-900">
-                Leap<span class="text-teal-600">Invoice</span>
+                <x-brand-wordmark accent="text-teal-600" />
             </a>
         </div>
     </nav>

@@ -28,7 +28,7 @@
                 'headline' => 'Best invoice software in 2026 — an honest comparison',
                 'description' => $description,
                 'author' => ['@type' => 'Organization', 'name' => 'LeapInvoice'],
-                'publisher' => ['@type' => 'Organization', 'name' => 'LeapInvoice', 'logo' => ['@type' => 'ImageObject', 'url' => asset('images/logo.png')]],
+                'publisher' => ['@type' => 'Organization', 'name' => 'LeapInvoice', 'logo' => ['@type' => 'ImageObject', 'url' => \App\Support\Branding::logoUrl()]],
                 'datePublished' => '2026-07-21',
                 'dateModified' => now()->toDateString(),
                 'mainEntityOfPage' => $canonical,

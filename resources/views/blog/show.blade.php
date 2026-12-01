@@ -6,7 +6,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="index, follow">
-    <meta name="theme-color" content="#0d9488">
 
     <title>{{ $post['title'] }} | LeapInvoice</title>
     @if ($post['description'])
@@ -57,9 +56,9 @@
                     'publisher' => [
                         '@type' => 'Organization',
                         'name' => 'LeapInvoice',
-                        'logo' => ['@type' => 'ImageObject', 'url' => asset('images/logo.png')],
+                        'logo' => ['@type' => 'ImageObject', 'url' => \App\Support\Branding::logoUrl()],
                     ],
-                    'image' => asset('images/og-image.png'),
+                    'image' => \App\Support\Branding::socialImage(),
                     'url' => $blogPostUrl,
                     'inLanguage' => app()->getLocale(),
                 ]),
@@ -68,9 +67,8 @@
     @endphp
     <script type="application/ld+json">{!! json_encode($structured, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
 
-    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
-    <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
 
+    @include('partials.brand-head')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     <style>
@@ -79,12 +77,12 @@
         .blog-body h1 { font-size: 2rem; font-weight: 700; color: #111827; margin-top: 2.5rem; }
         .blog-body h2 { font-size: 1.5rem; font-weight: 700; color: #111827; margin-top: 2.5rem; }
         .blog-body h3 { font-size: 1.25rem; font-weight: 600; color: #111827; margin-top: 2rem; }
-        .blog-body a { color: #0d9488; text-decoration: underline; text-underline-offset: 2px; }
-        .blog-body a:hover { color: #0f766e; }
+        .blog-body a { color: rgb(var(--brand-600)); text-decoration: underline; text-underline-offset: 2px; }
+        .blog-body a:hover { color: rgb(var(--brand-700)); }
         .blog-body ul { list-style: disc; padding-left: 1.5rem; }
         .blog-body ol { list-style: decimal; padding-left: 1.5rem; }
         .blog-body li + li { margin-top: 0.5rem; }
-        .blog-body blockquote { border-left: 4px solid #14b8a6; padding-left: 1rem; color: #4b5563; font-style: italic; }
+        .blog-body blockquote { border-left: 4px solid rgb(var(--brand-500)); padding-left: 1rem; color: #4b5563; font-style: italic; }
         .blog-body code { background: #f3f4f6; padding: 0.15rem 0.4rem; border-radius: 0.35rem; font-size: 0.9em; }
         .blog-body pre { background: #0f172a; color: #f8fafc; padding: 1rem 1.25rem; border-radius: 0.75rem; overflow-x: auto; }
         .blog-body pre code { background: transparent; padding: 0; color: inherit; }
@@ -102,7 +100,7 @@
         <div class="max-w-5xl mx-auto px-6 py-4 flex items-center justify-between">
             <a href="{{ route('landing', ['locale' => app()->getLocale()]) }}"
                 class="text-2xl font-bold text-gray-900 hover:opacity-80 transition">
-                Leap<span class="text-teal-600">Invoice</span>
+                <x-brand-wordmark accent="text-teal-600" />
             </a>
             <div class="flex items-center gap-6">
                 <a href="{{ url('/blog') }}" class="text-sm font-semibold text-gray-600 hover:text-teal-600 transition">Blog</a>

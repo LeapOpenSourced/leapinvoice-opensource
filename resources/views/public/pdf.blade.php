@@ -66,7 +66,7 @@
         }
 
         .badge-paid {
-            background-color: #d1fae5;
+            background-color: {{ \App\Support\Branding::hex(100, 'accent_color') }};
             color: #065f46;
         }
 
@@ -156,7 +156,7 @@
         width="150"
     >
 @endif
-                <h1 style="color: #0d9488;">{{ __('pdfinvoice.invoice') }}</h1>
+                <h1 style="color: {{ \App\Support\Branding::hex(600) }};">{{ __('pdfinvoice.invoice') }}</h1>
             </div>
             <div class="right">
                 <h2 style="font-size: 28px; margin-bottom: 10px;">{{ $invoiceNumber }}</h2>
@@ -268,9 +268,9 @@
 
         {{-- Recurring Information --}}
         @if ($invoice->is_recurring)
-            <div style="margin-top: 20px; padding: 15px; border: 1px solid #10b981; border-radius: 6px; background: #ecfdf5; clear: both;">
+            <div style="margin-top: 20px; padding: 15px; border: 1px solid {{ \App\Support\Branding::hex(500, 'accent_color') }}; border-radius: 6px; background: {{ \App\Support\Branding::hex(50, 'accent_color') }}; clear: both;">
                 <h3 style="margin-bottom: 8px; color: #065f46;">{{ __('Recurring Invoice') }}</h3>
-                <p style="font-size: 12px; margin: 0; color: #047857;">
+                <p style="font-size: 12px; margin: 0; color: {{ \App\Support\Branding::hex(700, 'accent_color') }};">
                     {{ __('This invoice recurs every') }} <strong>{{ $invoice->recurring_interval ?? 1 }} {{ ucfirst($invoice->recurring_type ?? 'month') }}(s)</strong>
                 </p>
             </div>

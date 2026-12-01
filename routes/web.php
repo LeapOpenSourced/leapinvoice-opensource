@@ -33,6 +33,7 @@ use App\Http\Middleware\OnboardingMiddleWare;
 use App\Http\Middleware\PartnerMiddleware;
 use App\Http\Middleware\SetLocale;
 use App\Http\Middleware\SuperAdminMiddleWare;
+use App\Http\Middleware\EnsureMarketingSite;
 use App\Http\Middleware\TenantDbCheck;
 use App\Http\Middleware\TenantMiddleware;
 use Illuminate\Http\Request;
@@ -47,23 +48,25 @@ Route::group([
     'middleware' => [SetLocale::class], // include your SetLocale middleware
 ], function () {
 
-    Route::get('/', function () {
-        return view('welcome');
-    })->name('landing');
+    Route::middleware(EnsureMarketingSite::class)->group(function () {
+        Route::get('/', function () {
+            return view('welcome');
+        })->name('landing');
 
-     Route::get('/generate-invoice', [InvoiceController::class, 'public_create'])->name('public.invoices.create');
-     Route::post('/generate-invoice', [InvoiceController::class, 'public_store'])->name('public.invoices.store');
+         Route::get('/generate-invoice', [InvoiceController::class, 'public_create'])->name('public.invoices.create');
+         Route::post('/generate-invoice', [InvoiceController::class, 'public_store'])->name('public.invoices.store');
 
-     // SEO landing pages
-     Route::view('/best-invoice-software', 'public.best-invoice-software')->name('seo.best_invoice_software');
-     Route::view('/free-invoice-software', 'public.free-invoice-software')->name('seo.free_invoice_software');
-     Route::view('/invoice-generator', 'public.invoice-generator')->name('seo.invoice_generator');
-     Route::view('/multi-currency-invoicing', 'public.multi-currency-invoicing')->name('seo.multi_currency_invoicing');
+         // SEO landing pages
+         Route::view('/best-invoice-software', 'public.best-invoice-software')->name('seo.best_invoice_software');
+         Route::view('/free-invoice-software', 'public.free-invoice-software')->name('seo.free_invoice_software');
+         Route::view('/invoice-generator', 'public.invoice-generator')->name('seo.invoice_generator');
+         Route::view('/multi-currency-invoicing', 'public.multi-currency-invoicing')->name('seo.multi_currency_invoicing');
 
-     // Public tools
-     Route::view('/vat-calculator', 'public.vat-calculator')->name('tools.vat_calculator');
-     Route::view('/late-payment-interest-calculator', 'public.late-payment-calculator')->name('tools.late_payment_calculator');
-     Route::view('/freelance-hourly-rate-calculator', 'public.freelance-rate-calculator')->name('tools.freelance_rate_calculator');
+         // Public tools
+         Route::view('/vat-calculator', 'public.vat-calculator')->name('tools.vat_calculator');
+         Route::view('/late-payment-interest-calculator', 'public.late-payment-calculator')->name('tools.late_payment_calculator');
+         Route::view('/freelance-hourly-rate-calculator', 'public.freelance-rate-calculator')->name('tools.freelance_rate_calculator');
+    });
 
 
     Route::middleware(['auth'])->group(function () {
@@ -290,9 +293,11 @@ Route::group([
 
     require __DIR__.'/auth.php';
 
-    Route::get('/blog', fn () => redirect('/blog', 301));
-    Route::get('/blog/{slug}', fn (string $locale, string $slug) => redirect("/blog/{$slug}", 301))
-        ->where('slug', '[a-z0-9-]+');
+    Route::middleware(EnsureMarketingSite::class)->group(function () {
+        Route::get('/blog', fn () => redirect('/blog', 301));
+        Route::get('/blog/{slug}', fn (string $locale, string $slug) => redirect("/blog/{$slug}", 301))
+            ->where('slug', '[a-z0-9-]+');
+    });
 
     Route::get('/shared-link/{token}', [InvoiceShareLinkController::class, 'show'])->name('shared-link.show');
     Route::get('/invoices/shared/{token}/export', [InvoiceShareLinkController::class, 'export'])->name('invoices.shared.export');
@@ -354,16 +359,18 @@ Route::get('/oauth/callback', function (Request $request) {
 });
 
 
-Route::get('/blog', [BlogController::class, 'index'])->name('blog.index');
-Route::get('/blog/{slug}', [BlogController::class, 'show'])->name('blog.show');
+Route::middleware(EnsureMarketingSite::class)->group(function () {
+    Route::get('/blog', [BlogController::class, 'index'])->name('blog.index');
+    Route::get('/blog/{slug}', [BlogController::class, 'show'])->name('blog.show');
 
-Route::get('/best-invoice-software-in/{country}', [CountrySeoPageController::class, 'best'])
-    ->where('country', '[a-z0-9-]+')
-    ->name('seo.best_invoice_software.country');
-Route::get('/free-invoice-software-in/{country}', [CountrySeoPageController::class, 'free'])
-    ->where('country', '[a-z0-9-]+')
-    ->name('seo.free_invoice_software.country');
+    Route::get('/best-invoice-software-in/{country}', [CountrySeoPageController::class, 'best'])
+        ->where('country', '[a-z0-9-]+')
+        ->name('seo.best_invoice_software.country');
+    Route::get('/free-invoice-software-in/{country}', [CountrySeoPageController::class, 'free'])
+        ->where('country', '[a-z0-9-]+')
+        ->name('seo.free_invoice_software.country');
 
 
-Route::get('/sitemap.xml', SitemapController::class)
-    ->name('sitemap');
+    Route::get('/sitemap.xml', SitemapController::class)
+        ->name('sitemap');
+});

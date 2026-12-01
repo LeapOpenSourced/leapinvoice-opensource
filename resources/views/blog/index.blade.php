@@ -6,15 +6,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="index, follow">
-    <meta name="theme-color" content="#0d9488">
 
     <title>Blog — LeapInvoice</title>
     <meta name="description" content="Guides, updates and stories from the LeapInvoice team.">
     <link rel="canonical" href="{{ url('/blog') }}" />
 
-    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
-    <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
 
+    @include('partials.brand-head')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
@@ -24,7 +22,7 @@
         <div class="max-w-5xl mx-auto px-6 py-4 flex items-center justify-between">
             <a href="{{ route('landing', ['locale' => app()->getLocale()]) }}"
                 class="text-2xl font-bold text-gray-900 hover:opacity-80 transition">
-                Leap<span class="text-teal-600">Invoice</span>
+                <x-brand-wordmark accent="text-teal-600" />
             </a>
             <div class="flex items-center gap-6">
                 <a href="{{ url('/blog') }}" class="text-sm font-semibold text-teal-600">Blog</a>

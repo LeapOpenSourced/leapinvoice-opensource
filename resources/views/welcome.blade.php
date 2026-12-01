@@ -6,11 +6,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="index, follow">
-    <meta name="theme-color" content="#0d9488">
 
-    <title>LeapInvoice — {{ __('welcome.meta_title') }}</title>
+    <title>{{ config('branding.name') }} — {{ __('welcome.meta_title') }}</title>
     <meta name="description" content="{{ __('welcome.meta_description') }}">
-    <meta name="author" content="LeapInvoice">
+    <meta name="author" content="{{ config('branding.name') }}">
 
     {{-- Canonical + hreflang alternates for multi-language SEO --}}
     <link rel="canonical" href="{{ route('landing', ['locale' => app()->getLocale()]) }}" />
@@ -26,26 +25,22 @@
 
     {{-- Open Graph / Facebook --}}
     <meta property="og:type" content="website">
-    <meta property="og:site_name" content="LeapInvoice">
-    <meta property="og:title" content="LeapInvoice — {{ __('welcome.meta_title') }}">
+    <meta property="og:site_name" content="{{ config('branding.name') }}">
+    <meta property="og:title" content="{{ config('branding.name') }} — {{ __('welcome.meta_title') }}">
     <meta property="og:description" content="{{ __('welcome.meta_description') }}">
     <meta property="og:url" content="{{ route('landing', ['locale' => app()->getLocale()]) }}">
     <meta property="og:locale" content="{{ str_replace('-', '_', app()->getLocale()) }}">
-    <meta property="og:image" content="{{ asset('images/og-image.png') }}">
+    <meta property="og:image" content="{{ \App\Support\Branding::socialImage() }}">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
 
     {{-- Twitter Card --}}
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="LeapInvoice — {{ __('welcome.meta_title') }}">
+    <meta name="twitter:title" content="{{ config('branding.name') }} — {{ __('welcome.meta_title') }}">
     <meta name="twitter:description" content="{{ __('welcome.meta_description') }}">
-    <meta name="twitter:image" content="{{ asset('images/og-image.png') }}">
+    <meta name="twitter:image" content="{{ \App\Support\Branding::socialImage() }}">
 
     {{-- Favicons --}}
-    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
-    <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
-    <link rel="manifest" href="{{ asset('site.webmanifest') }}">
 
     @if (config('app.analytics.google_site_verification'))
     <meta name="google-site-verification" content="{{ config('app.analytics.google_site_verification') }}" />
@@ -55,6 +50,7 @@
     <link rel="preconnect" href="https://unpkg.com" crossorigin>
     <link rel="dns-prefetch" href="https://unpkg.com">
 
+    @include('partials.brand-head')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
@@ -69,7 +65,7 @@
                     '@id' => route('landing', ['locale' => app()->getLocale()]) . '#organization',
                     'name' => 'LeapInvoice',
                     'url' => route('landing', ['locale' => app()->getLocale()]),
-                    'logo' => asset('images/logo.png'),
+                    'logo' => \App\Support\Branding::logoUrl(),
                 ],
                 [
                     '@type' => 'WebSite',
@@ -112,7 +108,7 @@
         }
 
         .hero-gradient {
-            background: linear-gradient(135deg, #f0fdfa 0%, #ccfbf1 25%, #99f6e4 50%, #ccfbf1 75%, #f0fdfa 100%);
+            background: linear-gradient(135deg, rgb(var(--brand-50)) 0%, rgb(var(--brand-100)) 25%, rgb(var(--brand-200)) 50%, rgb(var(--brand-100)) 75%, rgb(var(--brand-50)) 100%);
             background-size: 400% 400%;
             animation: heroShift 20s ease infinite;
         }
@@ -173,7 +169,7 @@
             left: 50%;
             width: 2px;
             height: calc(100% - 2.5rem);
-            background: linear-gradient(to bottom, #99f6e4, #f0fdfa);
+            background: linear-gradient(to bottom, rgb(var(--brand-200)), rgb(var(--brand-50)));
         }
 
         @media (min-width: 768px) {
@@ -183,14 +179,14 @@
         }
 
         .stat-number {
-            background: linear-gradient(135deg, #0d9488, #14b8a6);
+            background: linear-gradient(135deg, rgb(var(--brand-600)), rgb(var(--brand-500)));
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
         }
 
         .cta-gradient {
-            background: linear-gradient(135deg, #0f766e 0%, #0d9488 50%, #14b8a6 100%);
+            background: linear-gradient(135deg, rgb(var(--brand-700)) 0%, rgb(var(--brand-600)) 50%, rgb(var(--brand-500)) 100%);
         }
 
         .glass-card {
@@ -215,8 +211,8 @@
         :class="scrolled ? 'bg-white/80 backdrop-blur-lg shadow-sm' : 'bg-transparent'">
         <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
             <a href="{{ route('landing', ['locale' => app()->getLocale()]) }}"
-                class="text-2xl sm:text-3xl font-bold text-gray-900 hover:opacity-80 transition" aria-label="LeapInvoice home">
-                Leap<span class="text-teal-600">Invoice</span>
+                class="text-2xl sm:text-3xl font-bold text-gray-900 hover:opacity-80 transition" aria-label="{{ config('branding.name') }} home">
+                <x-brand-wordmark accent="text-teal-600" />
             </a>
 
             {{-- Desktop nav links --}}
@@ -791,7 +787,7 @@
                 {{-- Brand --}}
                 <div class="md:col-span-2">
                     <div class="text-2xl font-bold text-white mb-4">
-                        Leap<span class="text-teal-400">Invoice</span>
+                        <x-brand-wordmark accent="text-teal-400" />
                     </div>
                     <p class="text-gray-400 max-w-sm leading-relaxed">
                         {{ __('welcome.footer_desc') }}
@@ -868,7 +864,7 @@
             @endguest
 
             <div class="border-t border-gray-800 pt-8 text-sm text-center text-gray-500">
-                &copy; {{ date('Y') }} LeapInvoice. {{ __('welcome.footer_rights') }}
+                &copy; {{ date('Y') }} {{ config('branding.name') }}. {{ __('welcome.footer_rights') }}
             </div>
         </div>
     </footer>

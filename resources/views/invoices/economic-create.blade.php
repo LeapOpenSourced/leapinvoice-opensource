@@ -269,5 +269,6 @@
         window.taxEnabled = false;
     </script>
 
+    @include('partials.brand-head')
     @vite(['resources/js/invoice-create.js'])
 </x-app-layout>

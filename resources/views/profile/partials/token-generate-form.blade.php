@@ -11,7 +11,7 @@
                 </h2>
 
                 <p class="mt-1 text-sm text-gray-500">
-                    Connect Claude, ChatGPT, Cursor, and other OAuth-compatible AI tools securely to your LeapInvoice account.
+                    Connect Claude, ChatGPT, Cursor, and other OAuth-compatible AI tools securely to your {{ config('branding.name') }} account.
                 </p>
 
                 <div class="mt-5 flex flex-wrap items-center gap-3">
@@ -230,7 +230,7 @@
             </li>
 
             <li>
-                <strong>5.</strong> Your AI assistant can now securely access only your LeapInvoice account using the permissions you grant.
+                <strong>5.</strong> Your AI assistant can now securely access only your {{ config('branding.name') }} account using the permissions you grant.
             </li>
 
         </ol>
