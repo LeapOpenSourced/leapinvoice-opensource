@@ -41,6 +41,7 @@
                 </p>
             </div>
 
+            @if (config('branding.marketing_site'))
             <!-- Free Generator CTA -->
             <div x-data="{ open: true }" x-show="open" x-transition.opacity.duration.200 class="fixed bottom-4 right-4 z-50 max-w-[260px] rounded-[20px] border border-teal-200/70 bg-gradient-to-r from-teal-50 via-white to-emerald-50 px-4 py-3 shadow-[0_12px_35px_-18px_rgba(13,148,136,0.35)] sm:bottom-6 sm:right-6">
                 <button type="button" @click="open = false" class="absolute right-2 top-2 rounded-full p-1 text-slate-400 transition hover:bg-white hover:text-slate-600" aria-label="Hide quick invoice prompt">
@@ -60,6 +61,7 @@
                     </a>
                 </div>
             </div>
+            @endif
 
             <!-- Card -->
             <div class="  px-5 py-5 sm:px-6 sm:py-6">
