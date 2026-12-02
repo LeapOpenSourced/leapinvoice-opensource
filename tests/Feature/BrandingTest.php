@@ -62,8 +62,20 @@ it('can turn off the marketing site', function () {
         ->assertRedirect(route('dashboard', ['locale' => 'en']));
 });
 
-it('keeps the marketing site on by default', function () {
-    $this->get(route('landing', ['locale' => 'en']))->assertOk();
+it('turns the marketing site off by default', function () {
+    expect(config('branding.marketing_site'))->toBeFalse();
+    $this->get(route('landing', ['locale' => 'en']))->assertRedirect();
+});
+
+it('ships neutral legal templates instead of a real company\'s texts', function () {
+    $this->get(route('terms.show', ['locale' => 'en']))
+        ->assertOk()
+        ->assertSee('[company name]')
+        ->assertDontSee('UNI SOFTWARE');
+    $this->get(route('policy.show', ['locale' => 'en']))
+        ->assertOk()
+        ->assertSee('[company name]')
+        ->assertDontSee('UNI SOFTWARE');
 });
 
 it('serves legal pages from BRAND_LEGAL_PATH when present', function () {

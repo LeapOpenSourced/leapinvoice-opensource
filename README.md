@@ -62,7 +62,7 @@ comment. After changing `.env` on a server, run `php artisan config:clear`.
 | Email | `MAIL_*` | Written to the log |
 | App address | `APP_URL` | `http://localhost` |
 | Branding | `BRAND_NAME`, `BRAND_LOGO`, `BRAND_COLOR`, … ([docs/BRANDING.md](docs/BRANDING.md)) | LeapInvoice, teal |
-| Public landing page, blog, SEO pages | `BRAND_MARKETING_SITE` | On |
+| Public landing page, blog, SEO pages | `BRAND_MARKETING_SITE` | Off (`/` goes to login) |
 | AI receipt/bank-statement parsing | `CLAUDE_KEY` | Off (shows a notice) |
 | Exchange rates | `CURRENCY_API_KEY` (freecurrencyapi.com) | Off |
 | Email verification | `EMAIL_VERIFICATION_ENABLED` (needs working mail) | Off |
@@ -132,9 +132,11 @@ also been run against MySQL and PostgreSQL.
   mailer instead.
 - **Support tickets** depended on the previous helpdesk backend and are
   off (`SUPPORT_TICKETS_ENABLED=false`).
-- The landing page, blog and SEO pages contain LeapInvoice's own marketing
-  copy. Turn them off with `BRAND_MARKETING_SITE=false` or edit them in
-  `resources/views/`.
+- The landing page, blog and SEO pages (off by default) contain
+  LeapInvoice's own marketing copy. Edit them in `resources/views/` and
+  `resources/blog/` before setting `BRAND_MARKETING_SITE=true`.
+- The terms of service and privacy policy are generic templates with
+  placeholders. Replace them with your own (see `BRAND_LEGAL_PATH`).
 
 ## License
 

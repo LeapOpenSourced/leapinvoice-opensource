@@ -3,10 +3,10 @@
 
     $canonical = url("/{$locale}/terms-of-service");
 
-    $title = $content['title'] . ' | LeapInvoice';
+    $title = $content['title'] . ' | ' . config('branding.name');
 
     $description = $content['description']
-        ?? 'Read the Terms of Service governing your use of LeapInvoice.';
+        ?? 'Read the Terms of Service governing your use of ' . config('branding.name') . '.';
 
     $structured = json_encode([
         '@context' => 'https://schema.org',

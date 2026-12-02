@@ -42,7 +42,7 @@ return [
     // Public marketing site: landing page, SEO pages, calculators, blog,
     // public invoice generator and sitemap. That content describes the
     // LeapInvoice product; set to false to send visitors straight to login.
-    'marketing_site' => (bool) env('BRAND_MARKETING_SITE', true),
+    'marketing_site' => (bool) env('BRAND_MARKETING_SITE', false),
 
     // Folder with your own terms-of-services.md and privacy-policy.md.
     'legal_path' => env('BRAND_LEGAL_PATH'),

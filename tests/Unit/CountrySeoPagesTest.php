@@ -4,6 +4,9 @@ use Tests\TestCase;
 
 uses(TestCase::class);
 
+// These pages are part of the optional marketing site.
+beforeEach(fn () => config(['branding.marketing_site' => true]));
+
 it('renders country-specific best and free invoice software pages', function () {
     config(['app.locale' => 'hu']);
 

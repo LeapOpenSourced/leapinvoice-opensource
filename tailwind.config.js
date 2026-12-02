@@ -1,5 +1,6 @@
 import defaultTheme from 'tailwindcss/defaultTheme';
 import forms from '@tailwindcss/forms';
+import typography from '@tailwindcss/typography';
 
 // The teal (brand) and emerald (accent) classes used throughout the views
 // read CSS variables, so the colours can be changed per deployment via
@@ -28,5 +29,5 @@ export default {
         },
     },
 
-    plugins: [forms],
+    plugins: [forms, typography],
 };

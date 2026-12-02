@@ -3,10 +3,10 @@
 
     $canonical = url("/{$locale}/privacy-policy");
 
-    $title = $content['title'] . ' | LeapInvoice';
+    $title = $content['title'] . ' | ' . config('branding.name');
 
     $description = $content['description']
-        ?? 'Learn how LeapInvoice collects, uses, stores, and protects your personal information.';
+        ?? 'Learn how ' . config('branding.name') . ' collects, uses, stores, and protects your personal information.';
 
     $structured = json_encode([
         '@context' => 'https://schema.org',

@@ -4,14 +4,13 @@
     {
       "name": "app",
       "runtimeExecutable": "php",
-      "runtimeArgs": ["artisan", "serve", "--port", "8010"],
+      "runtimeArgs": [
+        "artisan",
+        "serve",
+        "--port",
+        "8010"
+      ],
       "port": 8010
-    },
-    {
-      "name": "banners",
-      "runtimeExecutable": "python3",
-      "runtimeArgs": ["-m", "http.server", "8765", "--directory", "marketing/banners"],
-      "port": 8765
     }
   ]
 }

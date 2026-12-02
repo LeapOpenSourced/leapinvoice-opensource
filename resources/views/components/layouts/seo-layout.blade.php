@@ -51,6 +51,7 @@
                 class="text-2xl font-bold text-gray-900 hover:opacity-80 transition">
                 <x-brand-wordmark accent="text-teal-600" />
             </a>
+            @if (config('branding.marketing_site'))
             <div class="hidden md:flex items-center gap-6">
                 <a href="{{ route('public.invoices.create', ['locale' => app()->getLocale()]) }}"
                     class="text-sm font-medium text-gray-600 hover:text-teal-600 transition">Invoice generator</a>
@@ -59,6 +60,7 @@
                 <a href="{{ url('/blog') }}"
                     class="text-sm font-medium text-gray-600 hover:text-teal-600 transition">Blog</a>
             </div>
+            @endif
             <div class="flex items-center gap-3">
                 @auth
                     <a href="{{ route('dashboard', ['locale' => app()->getLocale()]) }}"
@@ -83,6 +85,7 @@
 
     <footer class="bg-gray-900 text-gray-400 mt-20">
         <div class="max-w-6xl mx-auto px-6 py-12">
+            @if (config('branding.marketing_site'))
             <div class="grid md:grid-cols-4 gap-8 mb-8">
                 <div class="md:col-span-2">
                     <div class="text-xl font-bold text-white mb-3"><x-brand-wordmark accent="text-teal-400" /></div>
@@ -110,6 +113,7 @@
                     </ul>
                 </div>
             </div>
+            @endif
             <div class="border-t border-gray-800 pt-6 text-xs text-center text-gray-500">
                 © {{ date('Y') }} {{ config('branding.name') }}. All rights reserved.
             </div>
