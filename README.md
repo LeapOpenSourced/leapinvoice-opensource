@@ -138,4 +138,4 @@ also been run against MySQL and PostgreSQL.
 
 ## License
 
-Not chosen yet. Until a license file is added, all rights are reserved.
+MIT; see [LICENSE](LICENSE).

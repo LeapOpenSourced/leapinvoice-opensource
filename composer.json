@@ -1,11 +1,13 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "laravel/laravel",
+    "name": "leapinvoice/leapinvoice",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
+    "description": "Self-hosted invoicing for small businesses and freelancers.",
     "keywords": [
-        "laravel",
-        "framework"
+        "invoicing",
+        "invoices",
+        "self-hosted",
+        "laravel"
     ],
     "license": "MIT",
     "require": {
